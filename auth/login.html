@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121212" />
+  <title>Log in — Spotify Pro</title>
+  <meta name="description" content="Log in to Spotify Pro with your email address to listen ad-free." />
+  <link rel="icon" type="image/png" sizes="32x32" href="https://wwwmarketing.scdn.co/img/favicon-32x32.png" />
+
+  <link rel="preconnect" href="https://encore.scdn.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&display=swap" rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: "SpotifyMixUI";
+      font-weight: 400;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUI-Regular-76c92fb1a35c462f73429fa8865163eb.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SpotifyMixUI";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUI-Bold-09c45a3a0ce9d2971e62cb26e97760fb.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SpotifyMixUITitle";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUITitle-Bold-2c79abf9c6697da8b2bf5af3f11e6913.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SpotifyMixUITitle";
+      font-weight: 800;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUITitle-Extrabold-0c5c3edc175e50c855f03b34606885ef.woff2") format("woff2");
+    }
+
+    :root {
+      --bg-base: #121212;
+      --bg-elevated: #1a1a1a;
+      --bg-black: #000000;
+      --spotify-green: #1ed760;
+      --spotify-green-hover: #3be477;
+      --spotify-green-press: #1abc54;
+      --text-base: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-subdued: #a7a7a7;
+      --text-error: #f15e6c;
+      --border-input: #727272;
+      --font-body: "SpotifyMixUI", "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-title: "SpotifyMixUITitle", "SpotifyMixUI", "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --ease-spotify: cubic-bezier(0.3, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      color: var(--text-base);
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--text-base);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       CENTERED AUTH LAYOUT (Matching Spotify's #121212 Welcome Back Screen)
+    ===================================================================== */
+    .login-wrapper {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(32px + env(safe-area-inset-top, 0px)) 24px 24px;
+    }
+
+    body.is-mobile-verified .login-wrapper {
+      display: flex;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 324px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp 380ms var(--ease-spotify) both;
+    }
+
+    @media (min-width: 640px) {
+      .login-container {
+        max-width: 344px;
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Spotify Brand Mark */
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      transition: transform 150ms var(--ease-spotify);
+    }
+
+    .brand-link:hover {
+      transform: scale(1.05);
+    }
+
+    .login-title {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 6vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      color: var(--text-base);
+    }
+
+    /* Step 2 Progress Header */
+    .step-header {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step-header.is-visible {
+      display: flex;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 2px;
+      background-color: #535353;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      width: 100%;
+      height: 100%;
+      background-color: var(--spotify-green);
+      transform-origin: left center;
+      animation: fillProgress 320ms var(--ease-spotify) both;
+    }
+
+    @keyframes fillProgress {
+      from { transform: scaleX(0.45); }
+      to { transform: scaleX(1); }
+    }
+
+    .step-nav-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      margin-left: -8px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-subdued);
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .back-btn:hover {
+      color: var(--text-base);
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .step-meta-label {
+      font-size: 0.8125rem;
+      color: var(--text-subdued);
+      font-weight: 500;
+    }
+
+    .step-meta-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-base);
+    }
+
+    .email-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background-color: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 4px;
+    }
+
+    .email-chip-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .email-chip-edit {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--spotify-green);
+      flex-shrink: 0;
+    }
+
+    .email-chip-edit:hover {
+      text-decoration: underline;
+    }
+
+    /* Step Panels */
+    .step-panel {
+      display: none;
+      flex-direction: column;
+    }
+
+    .step-panel.is-active {
+      display: flex;
+      animation: fadeUp 260ms var(--ease-spotify) both;
+    }
+
+    /* Form Fields */
+    .form-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-base);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 48px;
+      padding: 12px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-input);
+      background-color: var(--bg-base);
+      color: var(--text-base);
+      font-size: 0.9375rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-subdued);
+    }
+
+    .text-input:hover {
+      border-color: var(--text-base);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--text-base);
+      box-shadow: inset 0 0 0 1px var(--text-base);
+    }
+
+    .text-input.is-error {
+      border-color: var(--text-error);
+      box-shadow: inset 0 0 0 1px var(--text-error);
+    }
+
+    .has-toggle .text-input {
+      padding-right: 44px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-subdued);
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .pw-toggle:hover {
+      color: var(--text-base);
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .field-error {
+      display: none;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      color: var(--text-error);
+      font-weight: 500;
+    }
+
+    .field-error.is-visible {
+      display: flex;
+    }
+
+    .field-error svg {
+      margin-top: 2px;
+    }
+
+    /* Remember Me Toggle */
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.875rem;
+      color: var(--text-base);
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: #727272;
+      transition: background-color 180ms var(--ease-spotify);
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--bg-black);
+      transition: transform 180ms var(--ease-spotify);
+    }
+
+    .switch-input:checked + .switch-track {
+      background-color: var(--spotify-green);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      transform: translateX(14px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--text-base);
+      outline-offset: 2px;
+    }
+
+    .forgot-btn {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 150ms ease;
+    }
+
+    .forgot-btn:hover {
+      color: var(--spotify-green);
+    }
+
+    /* Inline Reset Box */
+    .forgot-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 6px;
+      background-color: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .forgot-panel.is-open {
+      display: flex;
+    }
+
+    .forgot-panel-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .forgot-panel-desc {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* Spotify Green Pill CTA */
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      margin-top: 20px;
+      border-radius: 500px;
+      background-color: var(--spotify-green);
+      color: var(--bg-black);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        transform 150ms var(--ease-spotify),
+        background-color 150ms var(--ease-spotify);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--spotify-green-hover);
+      transform: scale(1.035);
+    }
+
+    .btn-primary:active {
+      background-color: var(--spotify-green-press);
+      transform: scale(0.97);
+    }
+
+    /* Don't have an account prompt (Exact layout from screenshot) */
+    .signup-redirect {
+      margin-top: 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9375rem;
+    }
+
+    .signup-redirect-muted {
+      color: var(--text-subdued);
+    }
+
+    .signup-redirect-link {
+      color: var(--text-base);
+      font-weight: 700;
+      transition: color 150ms ease;
+    }
+
+    .signup-redirect-link:hover {
+      color: var(--spotify-green);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      background-color: rgba(30, 215, 96, 0.14);
+      border: 1px solid rgba(30, 215, 96, 0.45);
+      color: var(--text-base);
+    }
+
+    .status-banner.is-visible {
+      display: block;
+    }
+
+    .status-banner.is-error {
+      background-color: rgba(241, 94, 108, 0.12);
+      border-color: rgba(241, 94, 108, 0.45);
+    }
+
+    /* Bottom Legal Footer */
+    .login-footer {
+      display: none;
+      padding: 16px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-subdued);
+    }
+
+    body.is-mobile-verified .login-footer {
+      display: block;
+    }
+
+    .login-footer a {
+      text-decoration: underline;
+    }
+
+    .login-footer a:hover {
+      color: var(--spotify-green);
+    }
+
+    .desktop-auth-gate {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100svh;
+    }
+
+    body.is-desktop-blocked .desktop-auth-gate {
+      display: flex;
+    }
+
+    .desktop-gate-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(32px + env(safe-area-inset-top, 0px)) 24px 24px;
+    }
+
+    .desktop-gate-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeUp 380ms var(--ease-spotify) both;
+    }
+
+    .desktop-gate-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.65rem, 4.5vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: var(--text-base);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 380px) {
+      .desktop-gate-title {
+        white-space: normal;
+      }
+    }
+
+    .desktop-gate-subtitle {
+      margin-top: 10px;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 320px;
+      line-height: 1.45;
+    }
+
+    .qr-card {
+      position: relative;
+      width: 228px;
+      height: 228px;
+      margin: 0 auto 28px;
+      padding: 14px;
+      border-radius: 16px;
+      background-color: #ffffff;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-mount {
+      width: 200px;
+      height: 200px;
+      display: block;
+    }
+
+    .qr-center-emblem {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #121212;
+      border: 3px solid #ffffff;
+      color: var(--spotify-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .desktop-home-link {
+      width: 100%;
+      max-width: 324px;
+      height: 48px;
+      border-radius: 500px;
+      background-color: var(--spotify-green);
+      color: #000000;
+      font-weight: 700;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms var(--ease-spotify), transform 100ms var(--ease-spotify);
+    }
+
+    .desktop-home-link:hover {
+      background-color: var(--spotify-green-hover);
+      transform: scale(1.015);
+    }
+
+    .desktop-gate-footer {
+      padding: 16px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-subdued);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-container, .step-panel.is-active, .progress-bar-fill, .desktop-gate-container { animation: none; }
+      .btn-primary, .brand-link, .desktop-home-link { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <div class="login-container">
+      <!-- Spotify Mark -->
+      <div class="brand-header">
+        <a href="/" class="brand-link" data-home-link aria-label="Back to Spotify Pro">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.779.779 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+          </svg>
+        </a>
+        <h1 class="login-title" id="step1Title">Welcome back</h1>
+      </div>
+
+      <!-- Step 2 Progress & Back Header -->
+      <div class="step-header" id="stepHeader">
+        <div class="progress-bar-track" aria-hidden="true">
+          <div class="progress-bar-fill"></div>
+        </div>
+        <div class="step-nav-row">
+          <button type="button" class="back-btn" id="backToEmailBtn" aria-label="Back to email">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div>
+            <p class="step-meta-label">Step 2 of 2</p>
+            <p class="step-meta-title">Enter your password</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusBanner" role="status" aria-live="polite"></div>
+
+      <form id="loginForm" novalidate>
+        <!-- STEP 1: EMAIL -->
+        <section class="step-panel is-active" id="step1" aria-label="Email address">
+          <div class="field-group">
+            <label for="loginEmail" class="field-label">Email</label>
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              class="text-input"
+              placeholder="name@domain.com"
+              autocomplete="email"
+              required
+            />
+            <p class="field-error" id="emailError">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+              <span>Please enter a valid email address.</span>
+            </p>
+          </div>
+
+          <button type="button" class="btn-primary" id="continueBtn">Continue</button>
+
+          <div class="signup-redirect">
+            <span class="signup-redirect-muted">Don’t have an account?</span>
+            <a href="signup.html" data-auth="signup" class="signup-redirect-link">Sign up</a>
+          </div>
+        </section>
+
+        <!-- STEP 2: PASSWORD -->
+        <section class="step-panel" id="step2" aria-label="Password">
+          <div class="form-fields">
+            <div class="email-chip">
+              <span class="email-chip-text" id="emailDisplay"></span>
+              <button type="button" class="email-chip-edit" id="editEmailBtn">Edit</button>
+            </div>
+
+            <div class="field-group">
+              <label for="loginPassword" class="field-label">Password</label>
+              <div class="input-wrap has-toggle">
+                <input
+                  id="loginPassword"
+                  name="password"
+                  type="password"
+                  class="text-input"
+                  placeholder="Password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button type="button" class="pw-toggle" id="togglePwBtn" aria-label="Show password" aria-pressed="false">
+                  <svg id="eyeOffIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
+                  <svg id="eyeOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="passwordError">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+                <span>Please enter your password.</span>
+              </p>
+            </div>
+
+            <div class="remember-row">
+              <label class="switch-label">
+                <input type="checkbox" class="switch-input" id="rememberMe" checked />
+                <span class="switch-track" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+                <span>Remember me</span>
+              </label>
+
+              <button type="button" class="forgot-btn" id="forgotBtn" aria-expanded="false">
+                Forgot password?
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="loginSubmitBtn">Log in</button>
+
+          <!-- Inline Reset Password Helper -->
+          <div class="forgot-panel" id="forgotPanel">
+            <p class="forgot-panel-title">Reset your password</p>
+            <p class="forgot-panel-desc">Send a password reset link to your email address.</p>
+            <input type="email" id="resetEmail" class="text-input" placeholder="name@domain.com" />
+            <button type="button" class="btn-primary" id="sendResetBtn" style="margin-top: 2px; height: 42px;">Send link</button>
+          </div>
+
+          <div class="signup-redirect" style="margin-top: 28px;">
+            <span class="signup-redirect-muted">Don’t have an account?</span>
+            <a href="signup.html" data-auth="signup" class="signup-redirect-link">Sign up</a>
+          </div>
+        </section>
+      </form>
+    </div>
+  </main>
+
+  <div class="desktop-auth-gate" id="desktopAuthGate">
+    <main class="desktop-gate-main">
+      <section class="desktop-gate-container" aria-labelledby="desktopAuthTitle">
+        <div class="brand-header">
+          <a href="/" class="brand-link" data-home-link aria-label="Back to Spotify Pro">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.779.779 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+            </svg>
+          </a>
+          <h1 class="desktop-gate-title" id="desktopAuthTitle">Log in on your phone</h1>
+          <p class="desktop-gate-subtitle">Scan with your phone’s camera to log in securely.</p>
+        </div>
+
+        <div class="qr-card">
+          <div class="qr-mount" id="desktopQrMount"></div>
+          <div class="qr-center-emblem" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.779.779 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+            </svg>
+          </div>
+        </div>
+
+        <a href="/" class="desktop-home-link" data-home-link>Back to home</a>
+
+        <div class="signup-redirect" style="margin-top: 26px;">
+          <span class="signup-redirect-muted">Don’t have an account?</span>
+          <a href="signup.html" data-auth="signup" class="signup-redirect-link">Sign up</a>
+        </div>
+      </section>
+    </main>
+    <footer class="desktop-gate-footer">
+      <p style="max-width: 340px; margin-inline: auto;">
+        Authentication is mobile-only to protect your Spotify Pro account, including in developer tool mobile mode.
+      </p>
+    </footer>
+  </div>
+
+  <footer class="login-footer">
+    <p style="max-width: 340px; margin-inline: auto;">
+      This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const isFile = window.location.protocol === 'file:';
+      const APP_HOME_URL = isFile ? '../user/dashboard.html' : '/dashboard';
+      const signupUrl = isFile ? 'signup.html' : '/signup';
+      document.querySelectorAll('[data-auth="signup"]').forEach((el) => {
+        el.setAttribute('href', signupUrl);
+      });
+      document.querySelectorAll('[data-home-link]').forEach((el) => {
+        el.setAttribute('href', isFile ? '../home.html' : '/');
+      });
+
+      const DESKTOP_GPU_RE = /(Direct3D|D3D11|D3D9|WARP|Microsoft Basic|NVIDIA|GeForce|GTX|RTX|Quadro|Radeon|AMD\b|Intel\(R\)|UHD Graphics|Iris|HD Graphics|Arc\(|ANGLE Metal Renderer|Apple M\d|Mesa|llvmpipe|SVGA3D|VirGL)/i;
+      const DESKTOP_UA_RE = /(Windows NT|Win64|Win32|WOW64|X11|CrOS|Linux x86_64|Linux i686|iPad)/i;
+      const DESKTOP_PLAT_RE = /^(Win32|Win64|Windows|MacIntel|MacPPC|Mac68K|Linux x86_64|Linux i686|X11|CrOS)/i;
+
+      function hasDesktopWebGL() {
+        try {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+          if (!gl) return false;
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (!dbg) return false;
+          const vendor = String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || '');
+          const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+          return DESKTOP_GPU_RE.test(renderer) || DESKTOP_GPU_RE.test(vendor);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function detectDesktopOrDevTools() {
+        const ua = navigator.userAgent || '';
+        const plat = navigator.platform || '';
+        const oscpu = typeof navigator.oscpu === 'string' ? navigator.oscpu : '';
+        if (DESKTOP_UA_RE.test(ua)) return true;
+        if ((/Macintosh|Mac OS X/i.test(ua)) && !/(iPhone|iPod)/i.test(ua)) return true;
+        if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return true;
+        if (!/(iPhone|iPod|Android.*Mobile|Windows Phone|IEMobile|BlackBerry|Opera Mini|CriOS|FxiOS|EdgiOS)/i.test(ua)) return true;
+        if (DESKTOP_PLAT_RE.test(plat)) return true;
+        if (oscpu && /(Windows|Mac OS|Linux x86_64|Linux i686)/i.test(oscpu)) return true;
+
+        if (navigator.userAgentData) {
+          if (navigator.userAgentData.mobile === false) return true;
+          if (/^(Windows|macOS|Linux|Chrome OS|Chromium OS)$/i.test(navigator.userAgentData.platform || '')) return true;
+        }
+
+        if ((navigator.maxTouchPoints || 0) < 1) return true;
+        if (window.matchMedia && !window.matchMedia('(any-pointer: coarse)').matches) return true;
+        if (window.matchMedia && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(pointer: coarse)').matches) return true;
+
+        const shortScreenSide = Math.min(window.screen.width || 0, window.screen.height || 0);
+        const shortViewportSide = Math.min(window.innerWidth || 0, window.innerHeight || 0);
+        if (shortScreenSide >= 768 || shortViewportSide >= 768) return true;
+
+        if (/(iPhone|iPod)/i.test(ua)) {
+          if ('userAgentData' in navigator) return true;
+          if (typeof window.chrome !== 'undefined') return true;
+          if (navigator.vendor && !/Apple/i.test(navigator.vendor)) return true;
+          if (typeof navigator.oscpu === 'string' || (window.CSS && CSS.supports && CSS.supports('-moz-appearance', 'none'))) return true;
+        }
+
+        if (hasDesktopWebGL()) return true;
+        return false;
+      }
+
+      function renderFallbackQRSvg(text) {
+        const ALIGN_POS = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58]];
+        const RS_Q = [[13,1,13,0,0],[22,1,22,0,0],[18,2,17,0,0],[26,2,24,0,0],[18,2,15,2,16],[24,4,19,0,0],[18,2,14,4,15],[22,4,18,2,19],[20,4,16,4,17],[24,6,19,2,20],[28,4,22,4,23],[26,4,20,6,21]];
+        const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+        for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+        const gfMul = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+        const rsEC = (data, ecLen) => {
+          let poly = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], EXP[i]); }
+            poly = next;
+          }
+          const buf = new Array(data.length + ecLen).fill(0);
+          for (let i = 0; i < data.length; i++) buf[i] = data[i];
+          for (let i = 0; i < data.length; i++) if (buf[i]) for (let j = 1; j < poly.length; j++) buf[i + j] ^= gfMul(poly[j], buf[i]);
+          return buf.slice(data.length);
+        };
+        const bchFmt = (mask) => {
+          const d = (3 << 3) | mask;
+          let r = d << 10;
+          for (let i = 14; i >= 10; i--) if ((r >>> i) & 1) r ^= 0x537 << (i - 10);
+          return ((d << 10) | r) ^ 0x5412;
+        };
+        const bchVer = (v) => {
+          let r = v << 12;
+          for (let i = 17; i >= 12; i--) if ((r >>> i) & 1) r ^= 0x1f25 << (i - 12);
+          return (v << 12) | r;
+        };
+        const bytes = new TextEncoder().encode(text);
+        let ver = 0;
+        for (let v = 1; v <= RS_Q.length; v++) {
+          const s = RS_Q[v - 1];
+          if ((4 + (v <= 9 ? 8 : 16)) + bytes.length * 8 <= (s[1] * s[2] + s[3] * s[4]) * 8) { ver = v; break; }
+        }
+        if (!ver) return '';
+        const spec = RS_Q[ver - 1], totalBits = (spec[1] * spec[2] + spec[3] * spec[4]) * 8, bits = [];
+        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+        push(4, 4); push(bytes.length, ver <= 9 ? 8 : 16);
+        for (let i = 0; i < bytes.length; i++) push(bytes[i], 8);
+        push(0, Math.min(4, totalBits - bits.length));
+        while (bits.length % 8) bits.push(0);
+        for (let t = 0; bits.length < totalBits; t ^= 1) push(t ? 0x11 : 0xec, 8);
+        const raw = [];
+        for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; raw.push(b); }
+        const [ecLen, g1c, g1d, g2c, g2d] = spec, dBlks = [], eBlks = [];
+        let off = 0;
+        for (let i = 0; i < g1c; i++) { const b = raw.slice(off, off + g1d); off += g1d; dBlks.push(b); eBlks.push(rsEC(b, ecLen)); }
+        for (let i = 0; i < g2c; i++) { const b = raw.slice(off, off + g2d); off += g2d; dBlks.push(b); eBlks.push(rsEC(b, ecLen)); }
+        const cw = [];
+        for (let i = 0; i < Math.max(g1d, g2d); i++) for (let b = 0; b < dBlks.length; b++) if (i < dBlks[b].length) cw.push(dBlks[b][i]);
+        for (let i = 0; i < ecLen; i++) for (let b = 0; b < eBlks.length; b++) cw.push(eBlks[b][i]);
+        const size = ver * 4 + 17, mod = Array.from({ length: size }, () => new Int8Array(size)), fn = Array.from({ length: size }, () => new Uint8Array(size));
+        const setFn = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { mod[r][c] = v ? 1 : 0; fn[r][c] = 1; } };
+        const finder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const box = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            setFn(r0 + dr, c0 + dc, box && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+          }
+        };
+        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+        const pos = ALIGN_POS[ver - 1];
+        for (let i = 0; i < pos.length; i++) for (let j = 0; j < pos.length; j++) if (!fn[pos[i]][pos[j]]) {
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setFn(pos[i] + dr, pos[j] + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc));
+        }
+        for (let i = 8; i < size - 8; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+        setFn(size - 8, 8, 1);
+        for (let i = 0; i < 9; i++) if (i !== 6) { setFn(8, i, 0); setFn(i, 8, 0); }
+        for (let i = 0; i < 8; i++) { setFn(8, size - 1 - i, 0); setFn(size - 1 - i, 8, 0); }
+        if (ver >= 7) { const vb = bchVer(ver); for (let i = 0; i < 18; i++) { const a = Math.floor(i / 3), b = size - 11 + (i % 3), bit = (vb >>> i) & 1; setFn(a, b, bit); setFn(b, a, bit); } }
+        let bitIdx = 0, dir = -1;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let s = 0; s < size; s++) {
+            const r = dir === -1 ? size - 1 - s : s;
+            for (let lr = 0; lr < 2; lr++) {
+              const c = right - lr;
+              if (!fn[r][c]) mod[r][c] = bitIdx < cw.length * 8 ? ((cw[bitIdx >>> 3] >>> (7 - (bitIdx++ & 7))) & 1) : 0;
+            }
+          }
+          dir = -dir;
+        }
+        let best = null, bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const g = mod.map((r) => Int8Array.from(r));
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!fn[r][c]) {
+            const inv = m === 0 ? (r + c) % 2 === 0 : m === 1 ? r % 2 === 0 : m === 2 ? c % 3 === 0 : m === 3 ? (r + c) % 3 === 0 : m === 4 ? (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0 : m === 5 ? ((r * c) % 2 + (r * c) % 3) === 0 : m === 6 ? (((r * c) % 2 + (r * c) % 3) % 2) === 0 : (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+            if (inv) g[r][c] ^= 1;
+          }
+          const fmt = bchFmt(m);
+          for (let i = 0; i < 6; i++) { const b = (fmt >>> i) & 1; g[i][8] = b; g[8][size - 1 - i] = b; }
+          g[7][8] = (fmt >>> 6) & 1; g[8][size - 7] = (fmt >>> 6) & 1; g[8][8] = (fmt >>> 7) & 1; g[8][size - 8] = (fmt >>> 7) & 1; g[8][7] = (fmt >>> 8) & 1; g[size - 7][8] = (fmt >>> 8) & 1;
+          for (let i = 9; i < 15; i++) { const b = (fmt >>> i) & 1; g[8][14 - i] = b; g[size - 15 + i][8] = b; }
+          let sc = 0, dark = 0;
+          for (let r = 0; r < size; r++) {
+            let rc = g[r][0], rl = 1, cc = g[0][r], cl = 1;
+            for (let c = 1; c < size; c++) {
+              if (g[r][c] === rc) rl++; else { if (rl >= 5) sc += rl - 2; rc = g[r][c]; rl = 1; }
+              if (g[c][r] === cc) cl++; else { if (cl >= 5) sc += cl - 2; cc = g[c][r]; cl = 1; }
+              if (r < size - 1 && g[r][c - 1] === g[r][c] && g[r][c - 1] === g[r + 1][c - 1] && g[r][c - 1] === g[r + 1][c]) sc += 3;
+            }
+            if (rl >= 5) sc += rl - 2; if (cl >= 5) sc += cl - 2;
+            for (let c = 0; c < size; c++) dark += g[r][c];
+          }
+          sc += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+          if (sc < bestScore) { bestScore = sc; best = g; }
+        }
+        const margin = 2, total = size + margin * 2, paths = [];
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; ) {
+          if (best[r][c]) { const s = c; while (c < size && best[r][c]) c++; paths.push('M' + (s + margin) + ' ' + (r + margin) + 'h' + (c - s) + 'v1h-' + (c - s) + 'z'); } else c++;
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" width="200" height="200" style="display:block;width:100%;height:100%" shape-rendering="crispEdges" role="img" aria-label="QR code to open on phone"><rect width="' + total + '" height="' + total + '" fill="#ffffff"/><path d="' + paths.join('') + '" fill="#121212"/></svg>';
+      }
+
+      function lockToPhoneOnlyGate() {
+        document.body.classList.remove('is-mobile-verified');
+        document.body.classList.add('is-desktop-blocked');
+        const wrapper = document.querySelector('.login-wrapper');
+        const footer = document.querySelector('.login-footer');
+        if (wrapper) wrapper.remove();
+        if (footer) footer.remove();
+        const qrMount = document.getElementById('desktopQrMount');
+        const mobileUrl = window.location.origin ? (window.location.origin + '/login') : '/login';
+        if (qrMount && !qrMount.dataset.rendered) {
+          qrMount.dataset.rendered = '1';
+          qrMount.innerHTML = renderFallbackQRSvg(mobileUrl);
+        }
+      }
+
+      if (detectDesktopOrDevTools()) {
+        lockToPhoneOnlyGate();
+        return;
+      }
+
+      document.body.classList.add('is-mobile-verified');
+
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        navigator.userAgentData.getHighEntropyValues(['platform']).then((hints) => {
+          if (hints && /^(Windows|macOS|Linux|Chrome OS|Chromium OS)$/i.test(hints.platform || '')) {
+            lockToPhoneOnlyGate();
+          }
+        }).catch(() => {});
+      }
+
+      const recheckMobileIntegrity = () => {
+        if (detectDesktopOrDevTools()) lockToPhoneOnlyGate();
+      };
+      window.addEventListener('resize', recheckMobileIntegrity);
+      window.addEventListener('orientationchange', recheckMobileIntegrity);
+
+      let currentStep = 1;
+      const step1 = document.getElementById('step1');
+      const step2 = document.getElementById('step2');
+      const step1Title = document.getElementById('step1Title');
+      const stepHeader = document.getElementById('stepHeader');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const emailInput = document.getElementById('loginEmail');
+      const emailError = document.getElementById('emailError');
+      const emailDisplay = document.getElementById('emailDisplay');
+
+      const passwordInput = document.getElementById('loginPassword');
+      const passwordError = document.getElementById('passwordError');
+
+      function showStep(step) {
+        currentStep = step;
+        step1.classList.toggle('is-active', step === 1);
+        step2.classList.toggle('is-active', step === 2);
+        step1Title.style.display = step === 1 ? 'block' : 'none';
+        stepHeader.classList.toggle('is-visible', step === 2);
+
+        if (step === 2) {
+          emailDisplay.textContent = emailInput.value.trim();
+          passwordInput.focus();
+        } else {
+          emailInput.focus();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function goToPasswordStep() {
+        const emailVal = emailInput.value.trim();
+        const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+        if (!isEmailValid) {
+          emailInput.classList.add('is-error');
+          emailError.classList.add('is-visible');
+          emailInput.focus();
+          return;
+        }
+
+        emailInput.classList.remove('is-error');
+        emailError.classList.remove('is-visible');
+        statusBanner.classList.remove('is-visible');
+        showStep(2);
+      }
+
+      document.getElementById('continueBtn').addEventListener('click', goToPasswordStep);
+      document.getElementById('backToEmailBtn').addEventListener('click', () => showStep(1));
+      document.getElementById('editEmailBtn').addEventListener('click', () => showStep(1));
+
+      emailInput.addEventListener('input', () => {
+        emailInput.classList.remove('is-error');
+        emailError.classList.remove('is-visible');
+      });
+
+      emailInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          goToPasswordStep();
+        }
+      });
+
+      passwordInput.addEventListener('input', () => {
+        passwordInput.classList.remove('is-error');
+        passwordError.classList.remove('is-visible');
+      });
+
+      // Show / hide password
+      const togglePwBtn = document.getElementById('togglePwBtn');
+      const eyeOffIcon = document.getElementById('eyeOffIcon');
+      const eyeOnIcon = document.getElementById('eyeOnIcon');
+
+      togglePwBtn.addEventListener('click', () => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        togglePwBtn.setAttribute('aria-pressed', String(show));
+        togglePwBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        eyeOffIcon.style.display = show ? 'none' : 'block';
+        eyeOnIcon.style.display = show ? 'block' : 'none';
+      });
+
+      // Forgot password inline panel
+      const forgotBtn = document.getElementById('forgotBtn');
+      const forgotPanel = document.getElementById('forgotPanel');
+      const resetEmail = document.getElementById('resetEmail');
+
+      forgotBtn.addEventListener('click', () => {
+        const isOpen = forgotPanel.classList.toggle('is-open');
+        forgotBtn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          resetEmail.value = emailInput.value.trim();
+          resetEmail.focus();
+        }
+      });
+
+      const sendResetBtn = document.getElementById('sendResetBtn');
+      sendResetBtn.addEventListener('click', async () => {
+        const val = resetEmail.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          resetEmail.classList.add('is-error');
+          resetEmail.focus();
+          return;
+        }
+        resetEmail.classList.remove('is-error');
+        statusBanner.classList.remove('is-error', 'is-visible');
+        sendResetBtn.disabled = true;
+        sendResetBtn.textContent = 'Sending...';
+        try {
+          if (isFile) throw new Error('Open Spotify Pro from its hosted address to reset your password.');
+          const res = await fetch('/api/auth/forgot-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: val })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            statusBanner.textContent = data.error || 'Could not send reset link. Please try again.';
+            statusBanner.classList.add('is-error', 'is-visible');
+          } else {
+            statusBanner.textContent = data.message || 'If an account exists for that email address, we have sent a password reset link.';
+            statusBanner.classList.remove('is-error');
+            statusBanner.classList.add('is-visible');
+            forgotPanel.classList.remove('is-open');
+            forgotBtn.setAttribute('aria-expanded', 'false');
+          }
+        } catch (err) {
+          statusBanner.textContent = err.message || 'Unable to reach the recovery service.';
+          statusBanner.classList.add('is-error', 'is-visible');
+        } finally {
+          sendResetBtn.disabled = false;
+          sendResetBtn.textContent = 'Send link';
+        }
+      });
+
+      // Final Login Submit
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (currentStep === 1) {
+          goToPasswordStep();
+          return;
+        }
+
+        if (!passwordInput.value) {
+          passwordInput.classList.add('is-error');
+          passwordError.classList.add('is-visible');
+          passwordInput.focus();
+          return;
+        }
+
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.textContent = 'Logging in...';
+        btn.disabled = true;
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const rememberMe = document.getElementById('rememberMe').checked;
+
+        (async () => {
+          try {
+            if (detectDesktopOrDevTools()) {
+              lockToPhoneOnlyGate();
+              return;
+            }
+            if (isFile) throw new Error('Open Spotify Pro from its hosted address to sign in.');
+            const res = await fetch('/api/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ email, password, rememberMe })
+            });
+            const data = await res.json();
+            if (res.status === 403 && data.desktopBlocked) {
+              lockToPhoneOnlyGate();
+              return;
+            }
+            if (!res.ok) {
+              passwordInput.classList.add('is-error');
+              passwordError.querySelector('span').textContent = data.error || 'Invalid email or password.';
+              passwordError.classList.add('is-visible');
+              btn.textContent = 'Log in';
+              btn.disabled = false;
+              return;
+            }
+
+            if (data.verificationRequired === '2fa') {
+              statusBanner.textContent = 'Password verified. Redirecting to enter your 2FA code...';
+            } else if (data.verificationRequired === 'email') {
+              statusBanner.textContent = 'Please verify your email on the next screen. Redirecting...';
+            } else {
+              statusBanner.textContent = 'Welcome back, ' + email + '! Redirecting...';
+            }
+            statusBanner.classList.remove('is-error');
+            statusBanner.classList.add('is-visible');
+            setTimeout(() => { window.location.href = APP_HOME_URL; }, 650);
+          } catch (error) {
+            passwordInput.classList.add('is-error');
+            passwordError.querySelector('span').textContent = error.message || 'Unable to reach the sign-in service.';
+            passwordError.classList.add('is-visible');
+            btn.textContent = 'Log in';
+            btn.disabled = false;
+          }
+        })();
+      });
+    })();
+  </script>
+</body>
+</html>

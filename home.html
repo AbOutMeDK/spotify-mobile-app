@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Spotify Pro — Ad-free music, completely free</title>
+  <meta name="description" content="Spotify Pro gives you every Spotify Premium feature completely free — ad-free music, offline listening, unlimited skips, and high audio quality. Sign up or log in to start." />
+  <link rel="icon" type="image/png" sizes="32x32" href="https://wwwmarketing.scdn.co/img/favicon-32x32.png" />
+
+  <!-- Official Spotify Mix Fonts + Google Font Fallback -->
+  <link rel="preconnect" href="https://encore.scdn.co" crossorigin />
+  <link rel="preconnect" href="https://wwwmarketing.scdn.co" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       OFFICIAL SPOTIFY TYPOGRAPHY (encore.scdn.co)
+    ===================================================================== */
+    @font-face {
+      font-family: "SpotifyMixUI";
+      font-weight: 400;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUI-Regular-76c92fb1a35c462f73429fa8865163eb.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SpotifyMixUI";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUI-Bold-09c45a3a0ce9d2971e62cb26e97760fb.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SpotifyMixUITitle";
+      font-weight: 700;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUITitle-Bold-2c79abf9c6697da8b2bf5af3f11e6913.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "SpotifyMixUITitle";
+      font-weight: 800;
+      font-display: swap;
+      src: url("https://encore.scdn.co/fonts/SpotifyMixUITitle-Extrabold-0c5c3edc175e50c855f03b34606885ef.woff2") format("woff2");
+    }
+
+    /* =====================================================================
+       SPOTIFY DESIGN TOKENS
+    ===================================================================== */
+    :root {
+      --bg-black: #000000;
+      --bg-base: #121212;
+      --bg-elevated: #181818;
+      --bg-card: #1f1f1f;
+      --bg-card-hover: #282828;
+
+      --spotify-green: #1ed760;
+      --spotify-green-hover: #3be477;
+      --spotify-green-press: #1abc54;
+
+      --text-base: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-subdued: #a7a7a7;
+      --text-muted: #727272;
+
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
+      --font-body: "SpotifyMixUI", "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-title: "SpotifyMixUITitle", "SpotifyMixUI", "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --ease-spotify: cubic-bezier(0.3, 0, 0, 1);
+
+      --nav-height: 64px;
+      --container-max: 1180px;
+    }
+
+    @media (min-width: 1024px) {
+      :root {
+        --nav-height: 80px;
+      }
+    }
+
+    /* =====================================================================
+       RESET & BASE
+    ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      color: var(--text-base);
+      line-height: 1.5;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    img, video {
+      display: block;
+      max-width: 100%;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    ul, ol {
+      list-style: none;
+    }
+
+    ::selection {
+      background: var(--spotify-green);
+      color: var(--bg-black);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--text-base);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding-inline: 32px;
+      }
+    }
+
+    /* =====================================================================
+       SPOTIFY PILL BUTTONS
+    ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 32px;
+      border-radius: 500px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      user-select: none;
+      transition:
+        transform 150ms var(--ease-spotify),
+        background-color 150ms var(--ease-spotify),
+        border-color 150ms var(--ease-spotify),
+        color 150ms var(--ease-spotify);
+    }
+
+    .btn:hover {
+      transform: scale(1.04);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background-color: var(--spotify-green);
+      color: var(--bg-black);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--spotify-green-hover);
+    }
+
+    .btn-primary:active {
+      background-color: var(--spotify-green-press);
+    }
+
+    .btn-white {
+      background-color: var(--text-base);
+      color: var(--bg-black);
+    }
+
+    .btn-white:hover {
+      background-color: #f0f0f0;
+    }
+
+    .btn-outline {
+      background-color: rgba(18, 18, 18, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-base);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--text-base);
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-nav {
+      min-height: 40px;
+      padding: 8px 24px;
+      font-size: 0.9375rem;
+    }
+
+    /* =====================================================================
+       HEADER / NAVBAR
+    ===================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      padding-top: env(safe-area-inset-top, 0px);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: background-color 260ms ease, border-color 260ms ease, backdrop-filter 260ms ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text-base);
+    }
+
+    .brand-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-title);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 500px;
+      background-color: var(--spotify-green);
+      color: var(--bg-black);
+      font-family: var(--font-body);
+      font-size: 0.6875rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.35;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-base);
+      transition: color 150ms ease;
+    }
+
+    .nav-link:hover {
+      color: var(--spotify-green);
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 16px;
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .nav-link-muted {
+      color: var(--text-secondary);
+    }
+
+    .nav-link-muted:hover {
+      color: var(--text-base);
+    }
+
+    .mobile-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-login-pill {
+      min-height: 36px;
+      padding: 6px 16px;
+      font-size: 0.875rem;
+    }
+
+    .menu-toggle {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 50%;
+      transition: background-color 150ms ease;
+    }
+
+    .menu-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background-color: var(--text-base);
+      border-radius: 2px;
+      transition: transform 240ms var(--ease-spotify), opacity 180ms ease;
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav {
+        display: flex;
+      }
+
+      .mobile-controls {
+        display: none;
+      }
+    }
+
+    /* Mobile Fullscreen Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      top: var(--nav-height);
+      z-index: 95;
+      background-color: var(--bg-black);
+      padding: 28px 24px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity 240ms var(--ease-spotify), transform 240ms var(--ease-spotify), visibility 240ms;
+    }
+
+    .mobile-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-link {
+      display: block;
+      padding: 12px 0;
+      font-family: var(--font-title);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      transition: color 150ms ease, transform 150ms var(--ease-spotify);
+    }
+
+    .drawer-link:hover {
+      color: var(--spotify-green);
+      transform: translateX(4px);
+    }
+
+    .drawer-divider {
+      width: 24px;
+      height: 2px;
+      background-color: var(--text-base);
+      margin-block: 16px;
+    }
+
+    .drawer-auth {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-auth .btn {
+      width: 100%;
+    }
+
+    /* =====================================================================
+       1. HERO SECTION (Spotify Voyager Video Backdrop + Crisp Overlay)
+    ===================================================================== */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--nav-height) + 40px) 0 72px;
+      overflow: hidden;
+      background-color: var(--bg-black);
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .hero-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(1.08) contrast(1.04);
+      transform: scale(1.02);
+    }
+
+    /* Cinematic Spotify Dark Scrim for readable typography + seamless blend to #121212 */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 42%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.78) 78%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(18, 18, 18, 0.35) 45%, rgba(18, 18, 18, 0.92) 88%, var(--bg-base) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin-inline: auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 500px;
+      background-color: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      animation: heroEnter 550ms var(--ease-spotify) both;
+    }
+
+    .hero-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--spotify-green);
+      box-shadow: 0 0 10px var(--spotify-green);
+    }
+
+    .hero-title {
+      font-family: var(--font-title);
+      font-size: clamp(2.25rem, 6.2vw, 4.25rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      margin-bottom: 18px;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+      animation: heroEnter 600ms var(--ease-spotify) 80ms both;
+    }
+
+    .hero-dynamic-word {
+      display: inline-block;
+      color: var(--spotify-green);
+      transition: opacity 240ms var(--ease-spotify), transform 240ms var(--ease-spotify);
+    }
+
+    .hero-dynamic-word.is-swapping {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 560px;
+      margin-bottom: 32px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+      animation: heroEnter 600ms var(--ease-spotify) 160ms both;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 330px;
+      gap: 12px;
+      margin-bottom: 20px;
+      animation: heroEnter 600ms var(--ease-spotify) 240ms both;
+    }
+
+    @media (min-width: 540px) {
+      .hero-actions {
+        flex-direction: row;
+        width: auto;
+        max-width: none;
+        justify-content: center;
+      }
+    }
+
+    .hero-note {
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 480px;
+      animation: heroEnter 600ms var(--ease-spotify) 320ms both;
+    }
+
+    .hero-note a {
+      color: var(--text-base);
+      text-decoration: underline;
+    }
+
+    /* Video Play/Pause Toggle matching Spotify's bottom corner control */
+    .video-control-btn {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-base);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms var(--ease-spotify), background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .video-control-btn:hover {
+      transform: scale(1.06);
+      background-color: rgba(0, 0, 0, 0.85);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    @media (min-width: 768px) {
+      .video-control-btn {
+        right: 32px;
+        bottom: 28px;
+      }
+    }
+
+    @keyframes heroEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =====================================================================
+       SECTION SHARED
+    ===================================================================== */
+    .section {
+      padding: 64px 0;
+    }
+
+    @media (min-width: 768px) {
+      .section {
+        padding: 96px 0;
+      }
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--spotify-green);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.75rem, 4.2vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 1.0625rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* =====================================================================
+       2. EDITORIAL INTRO + OFFICIAL RENAISSANCE ILLUSTRATION
+    ===================================================================== */
+    .editorial-section {
+      background-color: var(--bg-base);
+    }
+
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 860px) {
+      .editorial-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 64px;
+      }
+    }
+
+    .editorial-copy {
+      max-width: 580px;
+    }
+
+    .editorial-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .editorial-glow {
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 215, 96, 0.22) 0%, rgba(30, 50, 100, 0.15) 45%, transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    .editorial-img {
+      position: relative;
+      z-index: 1;
+      width: min(300px, 75vw);
+      height: auto;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
+      animation: gentleFloat 6s ease-in-out infinite;
+    }
+
+    @media (min-width: 860px) {
+      .editorial-img {
+        width: min(380px, 100%);
+      }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* =====================================================================
+       3. CORE BENEFITS GRID (Matching Spotify FeatureGrid + Encore Icons)
+    ===================================================================== */
+    .features-section {
+      background-color: var(--bg-base);
+      padding-top: 24px;
+    }
+
+    .section-header-center {
+      text-align: center;
+      max-width: 620px;
+      margin-inline: auto;
+      margin-bottom: 48px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .features-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .feature-card {
+      background-color: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 28px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition:
+        background-color 240ms var(--ease-spotify),
+        transform 240ms var(--ease-spotify),
+        border-color 240ms var(--ease-spotify);
+    }
+
+    .feature-card:hover {
+      background-color: var(--bg-card-hover);
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: rgba(30, 215, 96, 0.12);
+      color: var(--spotify-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      transition: transform 240ms var(--ease-spotify), background-color 240ms var(--ease-spotify);
+    }
+
+    .feature-card:hover .feature-icon {
+      transform: scale(1.08);
+      background-color: rgba(30, 215, 96, 0.22);
+    }
+
+    .feature-title {
+      font-family: var(--font-title);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       4. DISCOVERY SHOWCASE (Official Wrapped & Daylist Visual Assets)
+    ===================================================================== */
+    .discovery-section {
+      background: linear-gradient(180deg, var(--bg-base) 0%, #0b0b0b 100%);
+    }
+
+    .discovery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .discovery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+    }
+
+    .showcase-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background-color: var(--bg-elevated);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 28px 24px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 380px;
+      transition: transform 280ms var(--ease-spotify), border-color 280ms var(--ease-spotify);
+    }
+
+    @media (min-width: 768px) {
+      .showcase-card {
+        padding: 36px 32px 0;
+        min-height: 430px;
+      }
+    }
+
+    .showcase-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .showcase-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.25;
+      transition: transform 600ms var(--ease-spotify), opacity 400ms ease;
+      pointer-events: none;
+    }
+
+    .showcase-card:hover .showcase-bg-img {
+      transform: scale(1.05);
+      opacity: 0.35;
+    }
+
+    .showcase-header {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+    }
+
+    .showcase-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--spotify-green);
+      margin-bottom: 10px;
+    }
+
+    .showcase-title {
+      font-family: var(--font-title);
+      font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .showcase-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Layered Wrapped Cover Fan */
+    .wrapped-fan {
+      position: relative;
+      z-index: 2;
+      height: 195px;
+      margin-top: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .wrapped-cover {
+      position: absolute;
+      bottom: -14px;
+      width: 148px;
+      height: 148px;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 350ms var(--ease-spotify);
+    }
+
+    @media (min-width: 640px) {
+      .wrapped-cover {
+        width: 172px;
+        height: 172px;
+      }
+    }
+
+    .wrapped-cover-left {
+      transform: translateX(-78px) rotate(-10deg) translateY(8px);
+      z-index: 1;
+    }
+
+    .wrapped-cover-center {
+      transform: translateY(-6px);
+      z-index: 3;
+    }
+
+    .wrapped-cover-right {
+      transform: translateX(78px) rotate(10deg) translateY(8px);
+      z-index: 2;
+    }
+
+    .showcase-card:hover .wrapped-cover-left {
+      transform: translateX(-96px) rotate(-14deg) translateY(2px);
+    }
+
+    .showcase-card:hover .wrapped-cover-center {
+      transform: translateY(-16px) scale(1.04);
+    }
+
+    .showcase-card:hover .wrapped-cover-right {
+      transform: translateX(96px) rotate(14deg) translateY(2px);
+    }
+
+    /* Daylist Dual Visual */
+    .daylist-stack {
+      position: relative;
+      z-index: 2;
+      height: 195px;
+      margin-top: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .daylist-card-img {
+      width: 148px;
+      height: 148px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transform: translateY(10px);
+      transition: transform 350ms var(--ease-spotify);
+    }
+
+    @media (min-width: 640px) {
+      .daylist-card-img {
+        width: 172px;
+        height: 172px;
+      }
+    }
+
+    .daylist-card-img:first-child {
+      transform: rotate(-5deg) translateY(14px);
+    }
+
+    .daylist-card-img:last-child {
+      transform: rotate(5deg) translateY(4px);
+    }
+
+    .showcase-card:hover .daylist-card-img:first-child {
+      transform: rotate(-8deg) translateY(-2px);
+    }
+
+    .showcase-card:hover .daylist-card-img:last-child {
+      transform: rotate(8deg) translateY(-10px);
+    }
+
+    /* =====================================================================
+       5. BIG MOMENTS GALLERY (Official Concert Photos Reel)
+    ===================================================================== */
+    .moments-section {
+      background-color: var(--bg-black);
+      overflow: hidden;
+    }
+
+    .moments-track-wrap {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-inline: 20px;
+    }
+
+    .moments-track-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .moments-track-wrap {
+        padding-inline: max(32px, calc((100vw - var(--container-max)) / 2 + 32px));
+      }
+    }
+
+    .moments-track {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      width: max-content;
+    }
+
+    @media (min-width: 768px) {
+      .moments-track {
+        gap: 24px;
+      }
+    }
+
+    .moment-item {
+      width: 240px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .moment-item {
+        width: 300px;
+      }
+      .moment-item:nth-child(odd) .moment-frame {
+        aspect-ratio: 4 / 5;
+      }
+      .moment-item:nth-child(even) .moment-frame {
+        aspect-ratio: 16 / 11;
+      }
+    }
+
+    .moment-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: var(--bg-elevated);
+      aspect-ratio: 4 / 3;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .moment-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 450ms var(--ease-spotify);
+    }
+
+    .moment-item:hover .moment-frame img {
+      transform: scale(1.05);
+    }
+
+    .moment-caption {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* =====================================================================
+       6. COMPARE (Spotify Free vs Spotify Pro)
+    ===================================================================== */
+    .compare-section {
+      background-color: var(--bg-base);
+    }
+
+    .compare-box {
+      max-width: 680px;
+      margin-inline: auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 18px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    @media (min-width: 640px) {
+      .compare-table th,
+      .compare-table td {
+        padding: 20px 16px;
+      }
+    }
+
+    .compare-table thead th {
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-align: center;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 16px;
+    }
+
+    .compare-table thead th:first-child {
+      text-align: left;
+      width: 52%;
+    }
+
+    .col-free {
+      color: var(--text-secondary);
+      width: 24%;
+    }
+
+    .col-pro {
+      color: var(--text-base);
+      width: 24%;
+    }
+
+    .col-pro-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .compare-table tbody tr {
+      transition: background-color 150ms ease;
+    }
+
+    .compare-table tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .compare-table tbody td:first-child {
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    .compare-table tbody td:not(:first-child) {
+      text-align: center;
+    }
+
+    .dash-icon {
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      background-color: var(--text-muted);
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    .check-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--text-base);
+      color: var(--bg-black);
+    }
+
+    .check-circle-pro {
+      background-color: var(--spotify-green);
+    }
+
+    .compare-price-row td {
+      border-bottom: none;
+      padding-top: 22px;
+      font-weight: 700;
+    }
+
+    .price-free-label {
+      color: var(--spotify-green);
+      font-weight: 800;
+    }
+
+    /* =====================================================================
+       7. FAQ ACCORDION
+    ===================================================================== */
+    .faq-section {
+      background-color: var(--bg-base);
+      padding-top: 24px;
+    }
+
+    .faq-list {
+      max-width: 780px;
+      margin-inline: auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .faq-item:first-child {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 4px;
+      text-align: left;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: background-color 150ms ease;
+    }
+
+    .faq-trigger:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .faq-chevron {
+      width: 20px;
+      height: 20px;
+      color: var(--text-secondary);
+      transition: transform 280ms var(--ease-spotify), color 200ms ease;
+    }
+
+    .faq-item.is-open .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--spotify-green);
+    }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 280ms var(--ease-spotify);
+    }
+
+    .faq-item.is-open .faq-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-panel-inner {
+      overflow: hidden;
+    }
+
+    .faq-answer {
+      padding: 0 4px 22px;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       8. SPOTLIGHT FOOTER CTA (Official Animated Spotify Symbol Video)
+    ===================================================================== */
+    .spotlight-section {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-black);
+      padding: 104px 0 112px;
+      text-align: center;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 768px) {
+      .spotlight-section {
+        padding: 140px 0 148px;
+      }
+    }
+
+    .spotlight-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.52;
+      pointer-events: none;
+    }
+
+    .spotlight-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.85) 85%);
+      pointer-events: none;
+    }
+
+    .spotlight-content {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .spotlight-title {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin-bottom: 16px;
+    }
+
+    .spotlight-desc {
+      font-size: 1.0625rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 32px;
+      max-width: 480px;
+    }
+
+    /* =====================================================================
+       9. FOOTER
+    ===================================================================== */
+    .site-footer {
+      background-color: var(--bg-black);
+      padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-top {
+        grid-template-columns: 180px 1fr auto;
+        gap: 32px;
+      }
+    }
+
+    .footer-columns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    @media (min-width: 640px) {
+      .footer-columns {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .footer-col-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .footer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-link {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-base);
+      transition: color 150ms ease;
+    }
+
+    .footer-link:hover {
+      color: var(--spotify-green);
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: #222326;
+      color: var(--text-base);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms ease, color 150ms ease, transform 150ms var(--ease-spotify);
+    }
+
+    .social-btn:hover {
+      background-color: #2f3136;
+      color: var(--spotify-green);
+      transform: scale(1.06);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    @media (min-width: 768px) {
+      .footer-bottom {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .footer-legal a:hover {
+      color: var(--spotify-green);
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       SCROLL REVEAL
+    ===================================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 550ms var(--ease-spotify), transform 550ms var(--ease-spotify);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-pill, .hero-title, .hero-subtitle, .hero-actions, .hero-note, .editorial-img {
+        animation: none !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .btn, .feature-card, .showcase-card, .wrapped-cover, .daylist-card-img, .moment-frame img, .faq-panel {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- =====================================================================
+       HEADER
+  ===================================================================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="home.html" class="brand-link" aria-label="Spotify Pro Home">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.779.779 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+        </svg>
+        <span class="brand-text">
+          Spotify
+          <span class="brand-badge">Pro</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#discover" class="nav-link">Discover</a>
+        <a href="#compare" class="nav-link">Compare</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a href="signup.html" data-auth="signup" class="nav-link nav-link-muted">Sign up</a>
+        <a href="login.html" data-auth="login" class="btn btn-white btn-nav">Log in</a>
+      </nav>
+
+      <!-- Mobile Controls -->
+      <div class="mobile-controls">
+        <a href="login.html" data-auth="login" class="btn btn-white mobile-login-pill">Log in</a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Fullscreen Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div>
+      <nav class="drawer-links" aria-label="Mobile Navigation">
+        <a href="#features" class="drawer-link">Features</a>
+        <a href="#discover" class="drawer-link">Discover</a>
+        <a href="#compare" class="drawer-link">Compare</a>
+        <a href="#faq" class="drawer-link">FAQ</a>
+      </nav>
+      <div class="drawer-divider" aria-hidden="true"></div>
+    </div>
+
+    <div class="drawer-auth">
+      <a href="signup.html" data-auth="signup" class="btn btn-primary">Sign up free</a>
+      <a href="login.html" data-auth="login" class="btn btn-outline">Log in</a>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN
+  ===================================================================== -->
+  <main>
+    <!-- 1. HERO WITH OFFICIAL SPOTIFY MONTAGE VIDEO -->
+    <section class="hero">
+      <div class="hero-media" aria-hidden="true">
+        <video
+          id="heroVideo"
+          class="hero-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          poster="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/hero-desktop-poster.jpg"
+        ></video>
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="hero-content">
+          <!--<div class="hero-pill">
+            <span class="hero-pill-dot" aria-hidden="true"></span>
+            <span>Spotify Pro · Free Forever</span>
+          </div>-->
+
+          <h1 class="hero-title">
+            The ultimate home for<br />
+            <span class="hero-dynamic-word" id="heroDynamicWord">music</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Enjoy every Spotify Premium experience completely free — ad-free listening, offline downloads, and unlimited skips. No subscription needed.
+          </p>
+
+          <div class="hero-actions">
+            <a href="signup.html" data-auth="signup" class="btn btn-primary">Sign up free</a>
+            <a href="login.html" data-auth="login" class="btn btn-outline">Log in</a>
+          </div>
+
+          <!-- <p class="hero-note">
+           No subscription required. Already have an account?
+            <a href="login.html" data-auth="login">Log in</a> to start listening.
+          </p> -->
+        </div>
+      </div>
+
+      <!-- Video Play/Pause Control -->
+      <button
+        type="button"
+        class="video-control-btn"
+        id="heroVideoToggle"
+        aria-label="Pause background video"
+      >
+        <svg id="heroPauseIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M2.7 1a.7.7 0 0 0-.7.7v12.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7zm8 0a.7.7 0 0 0-.7.7v12.6a.7.7 0 0 0 .7.7h2.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7z"/>
+        </svg>
+        <svg id="heroPlayIcon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="display:none" aria-hidden="true">
+          <path d="M3 1.713a.7.7 0 0 1 1.05-.607l10.89 6.288a.7.7 0 0 1 0 1.212L4.05 14.894A.7.7 0 0 1 3 14.288V1.713z"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- 2. EDITORIAL STATEMENT + OFFICIAL 3D ILLUSTRATION -->
+    <section class="section editorial-section">
+      <div class="container">
+        <div class="editorial-grid">
+          <div class="editorial-copy reveal">
+            <span class="section-eyebrow">Made for listeners</span>
+            <h2 class="section-title">
+              As the world’s music hub, Spotify Pro brings everything free.
+            </h2>
+            <p class="section-subtitle">
+              Discover the perfect song for the moment, stream nonstop with zero ads, and control every beat — without paying a single rupee.
+            </p>
+          </div>
+
+          <div class="editorial-visual reveal">
+            <div class="editorial-glow" aria-hidden="true"></div>
+            <img
+              src="https://wwwmarketing.scdn.co/static/images/premium/voyager/Spotify_Renaissance_Simple_WistfulSinking_1x1-no-bg@2x.png"
+              alt="Spotify Renaissance illustration"
+              class="editorial-img"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CORE BENEFITS GRID (Encore SVG Icons) -->
+    <section class="section features-section" id="features">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <span class="section-eyebrow">Spotify Pro</span>
+          <h2 class="section-title">Made for fans who want more</h2>
+          <p class="section-subtitle">
+            All the freedom of Premium unlocked right from the start.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm0 18a8 8 0 0 1-6.32-12.906l11.226 11.226A7.953 7.953 0 0 1 12 20zm6.32-3.094L7.094 5.68A8 8 0 0 1 18.32 16.906z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Ad-free music listening</h3>
+            <p class="feature-desc">All the music, without all the ads. Just non-stop beats from start to finish.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M4.25 14h-2.5V5.5h2.5zm5 0h-2.5V1.5h2.5zm5 0h-2.5V9.5h2.5z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Very high audio quality</h3>
+            <p class="feature-desc">Dive deeper into music with crystal-clear sound quality up to ~320 kbps.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M4.995 8.745a.75.75 0 0 1 1.06 0L7.25 9.939V4a.75.75 0 0 1 1.5 0v5.94l1.195-1.195a.75.75 0 1 1 1.06 1.06L8 12.811l-.528-.528-.005-.005-2.472-2.473a.75.75 0 0 1 0-1.06z"/>
+                <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Offline listening</h3>
+            <p class="feature-desc">Download thousands of songs and playlists so you can listen anywhere offline.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M13.151.922a.75.75 0 1 0-1.06 1.06L13.109 3H11.16a3.75 3.75 0 0 0-2.873 1.34l-6.173 7.356A2.25 2.25 0 0 1 .39 12.5H0V14h.391a3.75 3.75 0 0 0 2.873-1.34l6.173-7.356a2.25 2.25 0 0 1 1.724-.804h1.947l-1.017 1.018a.75.75 0 0 0 1.06 1.06L15.98 3.75z"/>
+                <path d="m7.5 10.723.98-1.167.957 1.14a2.25 2.25 0 0 0 1.724.804h1.947l-1.017-1.018a.75.75 0 1 1 1.06-1.06l2.829 2.828-2.829 2.828a.75.75 0 1 1-1.06-1.06L13.109 13H11.16a3.75 3.75 0 0 1-2.873-1.34l-.787-.938z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title">Full playback control</h3>
+            <p class="feature-desc">Repeat songs, play albums in order, and skip as many times as you want.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DISCOVERY SHOWCASE (Official Wrapped & Daylist Artwork) -->
+    <section class="section discovery-section" id="discover">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <span class="section-eyebrow">Discover</span>
+          <h2 class="section-title">Fresh ways to discover music</h2>
+          <p class="section-subtitle">Made for you, with you.</p>
+        </div>
+
+        <div class="discovery-grid">
+          <!-- Wrapped Showcase Card -->
+          <article class="showcase-card reveal">
+            <img
+              src="https://wwwmarketing.scdn.co/static/rive/premium/assets/wrappedBG_640px-4437266-4464198.webp"
+              alt=""
+              class="showcase-bg-img"
+              loading="lazy"
+            />
+            <div class="showcase-header">
+              <span class="showcase-tag">● Spotify Pro</span>
+              <h3 class="showcase-title">Your Wrapped at the end of the year</h3>
+              <p class="showcase-desc">Celebrate your top artists, songs, and listening moments turned into vibrant year-end stories.</p>
+            </div>
+            <div class="wrapped-fan" aria-hidden="true">
+              <img
+                src="https://wwwmarketing.scdn.co/static/rive/premium/assets/wrapped/india/leftCoverArt.jpg"
+                alt=""
+                class="wrapped-cover wrapped-cover-left"
+                loading="lazy"
+              />
+              <img
+                src="https://wwwmarketing.scdn.co/static/rive/premium/assets/wrapped/india/mainCoverArt.jpg"
+                alt=""
+                class="wrapped-cover wrapped-cover-center"
+                loading="lazy"
+              />
+              <img
+                src="https://wwwmarketing.scdn.co/static/rive/premium/assets/wrapped/india/rightCoverArt.jpg"
+                alt=""
+                class="wrapped-cover wrapped-cover-right"
+                loading="lazy"
+              />
+            </div>
+          </article>
+
+          <!-- Daylist Showcase Card -->
+          <article class="showcase-card reveal">
+            <div class="showcase-header">
+              <span class="showcase-tag">● Spotify Pro</span>
+              <h3 class="showcase-title">Soundtrack your mood with daylist</h3>
+              <p class="showcase-desc">An ever-evolving playlist that adapts smoothly from morning energy to late-night chill.</p>
+            </div>
+            <div class="daylist-stack" aria-hidden="true">
+              <img
+                src="https://wwwmarketing.scdn.co/static/rive/premium/assets/Daylist_02-4329762.webp"
+                alt=""
+                class="daylist-card-img"
+                loading="lazy"
+              />
+              <img
+                src="https://wwwmarketing.scdn.co/static/rive/premium/assets/Daylist_03-4329760.webp"
+                alt=""
+                class="daylist-card-img"
+                loading="lazy"
+              />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SHAPING BIG MOMENTS (Official Concert Gallery) -->
+    <section class="section moments-section">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <span class="section-eyebrow">Culture</span>
+          <h2 class="section-title">Shaping the big moments in music</h2>
+          <p class="section-subtitle">
+            Spotify is where music breaks and culture moves. Be here when history hits play.
+          </p>
+        </div>
+      </div>
+
+      <div class="moments-track-wrap reveal">
+        <div class="moments-track">
+          <figure class="moment-item">
+            <div class="moment-frame">
+              <img src="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/Reel_Mobile_Image1.jpg" alt="Shilpa Rao performing on stage" loading="lazy" />
+            </div>
+            <figcaption class="moment-caption">Shilpa Rao lighting up the stage at a film album launch.</figcaption>
+          </figure>
+
+          <figure class="moment-item">
+            <div class="moment-frame">
+              <img src="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/Reel_Mobile_Image2.jpg" alt="Hanumankind on stage" loading="lazy" />
+            </div>
+            <figcaption class="moment-caption">Hanumankind hyping up the crowd at an event for fans.</figcaption>
+          </figure>
+
+          <figure class="moment-item">
+            <div class="moment-frame">
+              <img src="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/Reel_Mobile_Image3.jpg" alt="Karan Aujla performing live" loading="lazy" />
+            </div>
+            <figcaption class="moment-caption">Karan Aujla bringing the vibes at an invite-only party.</figcaption>
+          </figure>
+
+          <figure class="moment-item">
+            <div class="moment-frame">
+              <img src="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/Reel_Mobile_Image4.jpg" alt="Sonu Nigam and Shreya Ghoshal on stage" loading="lazy" />
+            </div>
+            <figcaption class="moment-caption">A magical evening with Sonu Nigam and Shreya Ghoshal.</figcaption>
+          </figure>
+
+          <figure class="moment-item">
+            <div class="moment-frame">
+              <img src="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/Reel_Mobile_Image5.jpg" alt="Paal Dabba performing at Rap91" loading="lazy" />
+            </div>
+            <figcaption class="moment-caption">Paal Dabba performing at Rap91.</figcaption>
+          </figure>
+
+          <figure class="moment-item">
+            <div class="moment-frame">
+              <img src="https://wwwmarketing.scdn.co/static/images/premium/voyager/india/Reel_Mobile_Image6.jpg" alt="Badshah on stage" loading="lazy" />
+            </div>
+            <figcaption class="moment-caption">Badshah owning the stage for the launch of his latest album.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. EXPERIENCE THE DIFFERENCE -->
+    <section class="section compare-section" id="compare">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <h2 class="section-title">Experience the difference</h2>
+          <p class="section-subtitle">
+            Go Pro and enjoy full control of your listening — at zero cost.
+          </p>
+        </div>
+
+        <div class="compare-box reveal">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">What you get</th>
+                <th scope="col" class="col-free">Spotify Free</th>
+                <th scope="col" class="col-pro">
+                  <span class="col-pro-tag">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#1ed760" aria-hidden="true">
+                      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.779.779 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+                    </svg>
+                    Spotify Pro
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ad-free music listening</td>
+                <td><span class="dash-icon" aria-label="Not included"></span></td>
+                <td>
+                  <span class="check-circle check-circle-pro" aria-label="Included">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>Download to listen offline</td>
+                <td><span class="dash-icon" aria-label="Not included"></span></td>
+                <td>
+                  <span class="check-circle check-circle-pro" aria-label="Included">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>Play songs in any order</td>
+                <td><span class="dash-icon" aria-label="Not included"></span></td>
+                <td>
+                  <span class="check-circle check-circle-pro" aria-label="Included">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>High audio quality (~320 kbps)</td>
+                <td><span class="dash-icon" aria-label="Not included"></span></td>
+                <td>
+                  <span class="check-circle check-circle-pro" aria-label="Included">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>Listen with friends in real time</td>
+                <td><span class="dash-icon" aria-label="Not included"></span></td>
+                <td>
+                  <span class="check-circle check-circle-pro" aria-label="Included">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </td>
+              </tr>
+              <tr class="compare-price-row">
+                <td>Subscription cost</td>
+                <td class="col-free">₹0 (with ads)</td>
+                <td class="price-free-label">₹0 Forever</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section class="section faq-section" id="faq">
+      <div class="container">
+        <div class="section-header-center reveal">
+          <h2 class="section-title">Questions?</h2>
+          <p class="section-subtitle">
+            We’ve got answers. Here’s everything you need before jumping in.
+          </p>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What is Spotify Pro?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                <p class="faq-answer">
+                  Spotify Pro gives you the complete Spotify Premium listening experience — ad-free music, unlimited skips, high-quality audio, and offline listening — without any monthly subscription.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Is it really free with no subscription?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                <p class="faq-answer">
+                  Yes. There are no trials, no auto-renewals, and no payment details required. Simply sign up for a free account or log in to start listening right away.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do I start listening?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                <p class="faq-answer">
+                  Click <strong>Sign up free</strong> to create your Spotify Pro account in seconds, or choose <strong>Log in</strong> if you already have an account. You’ll be redirected straight into the app.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I use Spotify Pro on mobile and desktop?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-panel-inner">
+                <p class="faq-answer">
+                  Yes. Spotify Pro works seamlessly across phones, tablets, and desktop browsers so your music and playlists stay synced everywhere you sign in.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SPOTLIGHT CTA WITH OFFICIAL SPOTIFY ANIMATED SYMBOL VIDEO -->
+    <section class="spotlight-section">
+      <video
+        id="spotlightVideo"
+        class="spotlight-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        poster="https://wwwmarketing.scdn.co/static/images/premium/voyager/spotlight-footer-poster.webp"
+        aria-hidden="true"
+      ></video>
+      <div class="spotlight-scrim" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="spotlight-content reveal">
+          <h2 class="spotlight-title">Ready to press play?</h2>
+          <p class="spotlight-desc">
+            Sign up for free or log in to enjoy ad-free music, offline downloads, and unlimited skips right now.
+          </p>
+          <div class="hero-actions" style="margin-bottom: 0; animation: none;">
+            <a href="signup.html" data-auth="signup" class="btn btn-primary">Sign up free</a>
+            <a href="login.html" data-auth="login" class="btn btn-outline">Log in</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+  ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a href="home.html" class="brand-link" aria-label="Spotify Pro">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.623.623 0 0 1 .207.857zm1.223-2.722a.779.779 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.779.779 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 1 1-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.935.935 0 0 1-.955 1.609z"/>
+            </svg>
+            <span class="brand-text">
+              Spotify
+              <span class="brand-badge">Pro</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="footer-columns">
+          <div>
+            <h3 class="footer-col-title">Spotify Pro</h3>
+            <ul class="footer-list">
+              <li><a href="#features" class="footer-link">Features</a></li>
+              <li><a href="#discover" class="footer-link">Discover</a></li>
+              <li><a href="#compare" class="footer-link">Compare</a></li>
+              <li><a href="#faq" class="footer-link">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Account</h3>
+            <ul class="footer-list">
+              <li><a href="signup.html" data-auth="signup" class="footer-link">Sign up</a></li>
+              <li><a href="login.html" data-auth="login" class="footer-link">Log in</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-col-title">Useful links</h3>
+            <ul class="footer-list">
+              <li><a href="#faq" class="footer-link">Support</a></li>
+              <li><a href="login.html" data-auth="login" class="footer-link">Web Player</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-socials" aria-label="Social Media">
+          <a href="https://www.instagram.com/spotify/" class="social-btn" aria-label="Spotify on Instagram" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+            </svg>
+          </a>
+          <a href="https://x.com/Spotify" class="social-btn" aria-label="Spotify on X" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-legal">
+          <a href="https://www.spotify.com/legal/" target="_blank" rel="noopener noreferrer">Legal</a>
+          <a href="https://www.spotify.com/safetyandprivacy/" target="_blank" rel="noopener noreferrer">Safety &amp; Privacy Center</a>
+          <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+          <a href="https://www.spotify.com/legal/cookies-policy/" target="_blank" rel="noopener noreferrer">Cookies</a>
+          <a href="https://www.spotify.com/accessibility/" target="_blank" rel="noopener noreferrer">Accessibility</a>
+        </div>
+        <div class="footer-meta">
+          <span>India (English)</span>
+          <span>© 2026 Spotify Pro</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       SCRIPTS
+  ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Configure Sign Up / Log In redirect URLs here
+      const isFile = window.location.protocol === 'file:';
+      const AUTH_ROUTES = {
+        signup: isFile ? 'auth/signup.html' : '/signup',
+        login: isFile ? 'auth/login.html' : '/login'
+      };
+
+      document.querySelectorAll('[data-auth="signup"]').forEach((el) => {
+        el.setAttribute('href', AUTH_ROUTES.signup);
+      });
+      document.querySelectorAll('[data-auth="login"]').forEach((el) => {
+        el.setAttribute('href', AUTH_ROUTES.login);
+      });
+
+      if (!isFile) {
+        fetch('/api/auth/me', { credentials: 'include' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (!data || !data.authenticated || !data.user || data.user.id === 'guest') return;
+            const dashboardUrl = '/dashboard';
+            document.querySelectorAll('[data-auth="login"]').forEach((el) => {
+              el.setAttribute('href', dashboardUrl);
+              if (!el.textContent.includes('Web Player')) {
+                el.textContent = 'Open Dashboard';
+              }
+            });
+            document.querySelectorAll('[data-auth="signup"]').forEach((el) => {
+              if (el.closest('footer')) {
+                el.setAttribute('href', dashboardUrl);
+                el.textContent = 'Dashboard';
+              } else {
+                el.style.display = 'none';
+              }
+            });
+          })
+          .catch(() => {});
+      }
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Responsive Spotify official video source selection (16:9 desktop vs 9:16 mobile)
+      const heroVideo = document.getElementById('heroVideo');
+      const spotlightVideo = document.getElementById('spotlightVideo');
+      let currentVideoMode = null;
+
+      function applyResponsiveVideos() {
+        const isDesktop = window.innerWidth >= 768;
+        const mode = isDesktop ? 'desktop' : 'mobile';
+        if (mode === currentVideoMode) return;
+        currentVideoMode = mode;
+
+        if (heroVideo) {
+          heroVideo.poster = isDesktop
+            ? 'https://wwwmarketing.scdn.co/static/images/premium/voyager/india/hero-desktop-poster.jpg'
+            : 'https://wwwmarketing.scdn.co/static/images/premium/voyager/india/hero-mobile-poster.jpg';
+
+          if (!prefersReducedMotion) {
+            heroVideo.src = isDesktop
+              ? 'https://wwwmarketing.scdn.co/video/voyager/india/HERO_16x9.mp4'
+              : 'https://wwwmarketing.scdn.co/video/voyager/india/HERO_9x16.mp4';
+            heroVideo.play().catch(() => {});
+          }
+        }
+
+        if (spotlightVideo && !prefersReducedMotion) {
+          spotlightVideo.src = isDesktop
+            ? 'https://wwwmarketing.scdn.co/video/voyager/Spotify_symbol_footer_compressed.webm'
+            : 'https://wwwmarketing.scdn.co/video/voyager/Spotify_symbol_footer_mobile_compressed.webm';
+          spotlightVideo.play().catch(() => {});
+        }
+      }
+
+      applyResponsiveVideos();
+      window.addEventListener('resize', applyResponsiveVideos);
+
+      // Hero background video Play/Pause toggle
+      const videoToggleBtn = document.getElementById('heroVideoToggle');
+      const pauseIcon = document.getElementById('heroPauseIcon');
+      const playIcon = document.getElementById('heroPlayIcon');
+
+      if (videoToggleBtn && heroVideo) {
+        videoToggleBtn.addEventListener('click', () => {
+          if (heroVideo.paused) {
+            heroVideo.play().catch(() => {});
+            pauseIcon.style.display = 'block';
+            playIcon.style.display = 'none';
+            videoToggleBtn.setAttribute('aria-label', 'Pause background video');
+          } else {
+            heroVideo.pause();
+            pauseIcon.style.display = 'none';
+            playIcon.style.display = 'block';
+            videoToggleBtn.setAttribute('aria-label', 'Play background video');
+          }
+        });
+      }
+
+      // Sticky header
+      const header = document.getElementById('siteHeader');
+      function updateHeader() {
+        if (!header) return;
+        header.classList.toggle('is-scrolled', window.scrollY > 16);
+      }
+      window.addEventListener('scroll', updateHeader, { passive: true });
+      updateHeader();
+
+      // Mobile drawer toggle
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+
+      function setDrawer(open) {
+        if (!menuToggle || !mobileDrawer) return;
+        menuToggle.setAttribute('aria-expanded', String(open));
+        mobileDrawer.setAttribute('aria-hidden', String(!open));
+        mobileDrawer.classList.toggle('is-open', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener('click', () => {
+          const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+          setDrawer(!isOpen);
+        });
+
+        mobileDrawer.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => setDrawer(false));
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setDrawer(false);
+        });
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth >= 768) setDrawer(false);
+        });
+      }
+
+      // Hero rotating highlight word
+      const dynamicEl = document.getElementById('heroDynamicWord');
+      const words = ['music', 'zero ads', 'unlimited skips', 'offline listening'];
+      let wordIdx = 0;
+
+      if (dynamicEl && !prefersReducedMotion) {
+        setInterval(() => {
+          dynamicEl.classList.add('is-swapping');
+          setTimeout(() => {
+            wordIdx = (wordIdx + 1) % words.length;
+            dynamicEl.textContent = words[wordIdx];
+            dynamicEl.classList.remove('is-swapping');
+          }, 240);
+        }, 2600);
+      }
+
+      // FAQ Accordion
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        if (!trigger) return;
+
+        trigger.addEventListener('click', () => {
+          const willOpen = !item.classList.contains('is-open');
+
+          faqItems.forEach((other) => {
+            other.classList.remove('is-open');
+            const otherBtn = other.querySelector('.faq-trigger');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          });
+
+          if (willOpen) {
+            item.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // Scroll reveal
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !prefersReducedMotion) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+    })();
+  </script>
+</body>
+</html>
