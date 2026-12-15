@@ -1148,6 +1148,16 @@ def build_home_mixes(
         if cached and cached[1] > now:
             curated_mixes = [dict(m) for m in cached[0]]
 
+    if curated_mixes is None and db is not None:
+        try:
+            db_cached = db["system_cache"].find_one({"id": curated_key}, {"_id": 0})
+            if db_cached and float(db_cached.get("expiresAt") or 0) > now and isinstance(db_cached.get("mixes"), list):
+                curated_mixes = [dict(m) for m in db_cached["mixes"]]
+                with _CACHE_LOCK:
+                    _HOME_MIX_CACHE[curated_key] = (curated_mixes, float(db_cached["expiresAt"]))
+        except Exception:
+            curated_mixes = None
+
     if curated_mixes is None:
         def _build_spec(spec):
             mix_id, title, desc, subtitle, color, queries = spec
@@ -1180,8 +1190,18 @@ def build_home_mixes(
                     built.append(mix)
         curated_mixes = built
         if curated_mixes:
+            exp_ts = now + max(_HOME_MIX_TTL_SECONDS, 6 * 3600)
             with _CACHE_LOCK:
                 _HOME_MIX_CACHE[curated_key] = (curated_mixes, now + _HOME_MIX_TTL_SECONDS)
+            if db is not None:
+                try:
+                    db["system_cache"].update_one(
+                        {"id": curated_key},
+                        {"$set": {"id": curated_key, "mixes": curated_mixes, "expiresAt": exp_ts}},
+                        upsert=True,
+                    )
+                except Exception:
+                    pass
 
     personal_mixes: List[dict] = []
     if seeds:
