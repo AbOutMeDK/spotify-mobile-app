@@ -367,24 +367,26 @@ def resolve_ganatube_track_by_id(track_id: str, db=None) -> Optional[dict]:
 
 
 def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dict]]:
-    """Search clean studio songs & artists exclusively via JioSaavn."""
+    """Search clean studio songs & artists via JioSaavn, supplementing missing tracks via GanaTube."""
     q = " ".join((query or "").split()).strip()
     if not q:
         return [], []
 
     clean_limit = max(1, min(35, int(limit or 30)))
-    cache_key = f"v3::{q.lower()}"
+    cache_key = f"v4::{q.lower()}"
     now = time.time()
     with _CACHE_LOCK:
         cached = _SEARCH_CACHE.get(cache_key)
         if cached and cached[2] > now:
             return cached[0][:clean_limit], cached[1]
 
-    saavn_lim = min(30, max(18, clean_limit))
+    saavn_lim = min(28, max(18, clean_limit))
+    gt_lim = min(14, max(8, clean_limit // 2))
     f_saavn = _SEARCH_POOL.submit(search_jiosaavn_songs, q, saavn_lim, True, (2.5, 4.5))
     f_saavn_artists = _SEARCH_POOL.submit(search_saavn_artists, q, 6)
+    f_ganatube = _SEARCH_POOL.submit(search_ganatube_songs, q, gt_lim)
 
-    done, pending = wait({f_saavn, f_saavn_artists}, timeout=4.8)
+    done, pending = wait({f_saavn, f_saavn_artists, f_ganatube}, timeout=3.2)
     saavn_items = []
     if f_saavn in done or f_saavn.done():
         try:
@@ -393,7 +395,7 @@ def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dic
             saavn_items = []
     elif pending and f_saavn in pending:
         try:
-            saavn_items = f_saavn.result(timeout=1.5) or []
+            saavn_items = f_saavn.result(timeout=1.6) or []
         except Exception:
             saavn_items = []
 
@@ -403,7 +405,7 @@ def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dic
         alt_q = re.sub(r"[.\-_:,'\"`!?]+", " ", alt_q)
         alt_q = re.sub(r"\s+", " ", alt_q).strip() or q
         try:
-            extra_items = search_jiosaavn_songs(alt_q, saavn_lim, False, (2.5, 4.5))
+            extra_items = search_jiosaavn_songs(alt_q, saavn_lim, False, (2.2, 3.8))
             seen_ids = {x.get("id") for x in saavn_items}
             for it in extra_items:
                 if it.get("id") not in seen_ids:
@@ -413,9 +415,13 @@ def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dic
             pass
 
     try:
-        saavn_artists = f_saavn_artists.result(timeout=0.3) if f_saavn_artists.done() else []
+        saavn_artists = f_saavn_artists.result(timeout=0.25) if f_saavn_artists.done() else []
     except Exception:
         saavn_artists = []
+    try:
+        gt_items = f_ganatube.result(timeout=0.6 if len(saavn_items) < 4 else 0.15)
+    except Exception:
+        gt_items = []
 
     tracks: List[dict] = []
     rank_by_id: Dict[str, int] = {}
@@ -434,7 +440,7 @@ def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dic
                 "trackIds": [],
             }
 
-    # Add JioSaavn studio results, preferring canonical non-compilation albums on duplicates
+    # 1. Add JioSaavn studio results first, preferring canonical non-compilation albums on duplicates
     for idx, item in enumerate(saavn_items):
         t_doc, a_doc = _normalize_saavn_song(item)
         dup_idx = next((i for i, existing in enumerate(tracks) if _tracks_are_duplicates(existing, t_doc)), None)
@@ -457,6 +463,19 @@ def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dic
             if t_doc["id"] not in artists_map[aid]["trackIds"]:
                 artists_map[aid]["trackIds"].append(t_doc["id"])
 
+    # 2. Supplement ONLY missing tracks from GanaTube (cross-source deduplicated against JioSaavn)
+    for idx, item in enumerate(gt_items):
+        t_doc, a_doc = _normalize_ganatube_song(item)
+        if any(_tracks_are_duplicates(existing, t_doc) for existing in tracks):
+            continue
+        rank_by_id[t_doc["id"]] = idx
+        tracks.append(t_doc)
+        aid = a_doc["id"]
+        if aid not in artists_map:
+            artists_map[aid] = a_doc
+        elif t_doc["id"] not in artists_map[aid]["trackIds"]:
+            artists_map[aid]["trackIds"].append(t_doc["id"])
+
     tracks.sort(
         key=lambda t: _score_search_track(t, q, rank_by_id.get(t["id"], 10)),
         reverse=True,
@@ -464,7 +483,7 @@ def search_live_music(query: str, limit: int = 30) -> Tuple[List[dict], List[dic
     memoize_tracks(tracks)
     artist_list = list(artists_map.values())
     if tracks or artist_list:
-        cache_ttl = _SEARCH_TTL_SECONDS if tracks else 45
+        cache_ttl = _SEARCH_TTL_SECONDS if saavn_items else 45
         with _CACHE_LOCK:
             if len(_SEARCH_CACHE) > 200:
                 _SEARCH_CACHE.clear()
