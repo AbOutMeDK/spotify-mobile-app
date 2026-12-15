@@ -535,24 +535,26 @@ def search():
 
     f_prof = _SEARCH_ROUTE_POOL.submit(_q_profile)
     f_live = _SEARCH_ROUTE_POOL.submit(search_live_music, q, req_limit)
-    f_ltrk = _SEARCH_ROUTE_POOL.submit(_q_tracks)
     f_pls = _SEARCH_ROUTE_POOL.submit(_q_playlists)
-    f_lart = _SEARCH_ROUTE_POOL.submit(_q_artists)
 
     profile = f_prof.result()
     live_tracks, live_artists = f_live.result()
-    try:
-        local_tracks = f_ltrk.result(timeout=0.35 if len(live_tracks) >= 10 else 1.2)
-    except Exception:
-        local_tracks = []
+    local_tracks = []
+    local_artists = []
+    if len(live_tracks) < 5:
+        try:
+            local_tracks = _q_tracks()
+        except Exception:
+            local_tracks = []
+    if not live_artists:
+        try:
+            local_artists = _q_artists()
+        except Exception:
+            local_artists = []
     try:
         playlists = f_pls.result(timeout=0.6)
     except Exception:
         playlists = []
-    try:
-        local_artists = f_lart.result(timeout=0.45 if live_artists else 1.0)
-    except Exception:
-        local_artists = []
 
     liked_set = set(profile.get("likedTrackIds") or [])
 
@@ -591,8 +593,7 @@ def search():
     merged_tracks.extend(t for _, t in extra_local)
 
     if merged_tracks:
-        prewarm_tracks(merged_tracks, max_count=1 if req_limit <= 20 else 2, fetch_bytes=False)
-        enrich_tracks_spotify_art_async(merged_tracks, db=db, max_count=10 if req_limit <= 20 else 20)
+        enrich_tracks_spotify_art_async(merged_tracks, db=db, max_count=4)
 
     seen_artists = set()
     merged_artists = []
