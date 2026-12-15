@@ -50,14 +50,22 @@ def _bounded_set(cache: OrderedDict, key, value, max_size: int = _MAX_CANVAS_CAC
     while len(cache) > max_size:
         cache.popitem(last=False)
 
-_VARIANT_WORDS = {"remix", "slowed", "reverb", "sped", "lofi", "instrumental", "karaoke", "unplugged", "acoustic", "live"}
+_VARIANT_WORDS = {
+    "remix", "lofi", "lo-fi", "slowed", "reverb", "sped", "instrumental",
+    "karaoke", "unplugged", "acoustic", "live", "cover", "8d", "mashup", "nightcore",
+}
 
 _STOP_WORDS = {
     "official", "video", "music", "audio", "lyric", "lyrics", "lyrical",
     "full", "song", "hd", "4k", "feat", "ft", "remix", "version", "from",
     "bonus", "track", "extended", "instrumental", "radio", "edit",
-    "remaster", "remastered", "deluxe", "acoustic", "unplugged", "single",
+    "remaster", "remastered", "deluxe", "acoustic", "unplugged", "single", "trending",
 }
+
+
+def _all_title_words(text: str) -> set:
+    raw = html_lib.unescape(text or "")
+    return set(re.findall(r"[a-z0-9]+", raw.lower()))
 
 
 def _norm_tokens(text: str) -> List[str]:
@@ -70,21 +78,33 @@ def _norm_tokens(text: str) -> List[str]:
     return filtered or words
 
 
+def track_cache_title_key(title: str) -> str:
+    """Normalized cache key for a track title that preserves remix/acoustic/lofi variant tags."""
+    base = "".join(_norm_tokens(title))
+    if not base:
+        return ""
+    variants = sorted(_all_title_words(title) & _VARIANT_WORDS)
+    return f"{base}|{'-'.join(variants)}" if variants else base
+
+
 def _titles_match(target_title: str, cand_title: str) -> bool:
     t1 = _norm_tokens(target_title)
     t2 = _norm_tokens(cand_title)
     if not t1 or not t2:
         return False
+    w1 = _all_title_words(target_title)
+    w2 = _all_title_words(cand_title)
+    if (w1 & _VARIANT_WORDS) != (w2 & _VARIANT_WORDS):
+        return False
     s1 = "".join(t1)
     s2 = "".join(t2)
     if s1 == s2:
         return True
-    if min(len(s1), len(s2)) >= 4 and (s1 in s2 or s2 in s1):
-        return True
     set1, set2 = set(t1), set(t2)
-    overlap = len(set1 & set2)
-    min_len = min(len(set1), len(set2))
-    return overlap >= min(2, min_len) and overlap / max(1, min_len) >= 0.72
+    inter = len(set1 & set2)
+    if not inter:
+        return False
+    return (inter / len(set1)) >= 0.8 and (inter / len(set2)) >= 0.8
 
 
 def _lookup_artist_info(artist_name: str) -> Optional[Tuple[str, str, str]]:
@@ -117,17 +137,22 @@ def _lookup_artist_info(artist_name: str) -> Optional[Tuple[str, str, str]]:
                 chosen = None
                 for a in artists:
                     a_norm = re.sub(r"\W+", "", (a.get("name") or "").lower())
-                    if a_norm == norm_target or norm_target in a_norm or a_norm in norm_target:
+                    if not a_norm:
+                        continue
+                    if a_norm == norm_target:
                         chosen = a
                         break
-                chosen = chosen or artists[0]
-                slug = str(chosen.get("slug") or "")
-                uri = str(chosen.get("uri") or "")
-                sp_aid = uri.split(":")[-1] if uri.startswith("spotify:artist:") else ""
-                raw_img = str(chosen.get("img") or "")
-                portrait = raw_img.replace("0000f178", "0000e5eb") if raw_img else ""
-                if slug or sp_aid:
-                    info = (slug, sp_aid, portrait)
+                    if min(len(norm_target), len(a_norm)) >= 5 and (norm_target in a_norm or a_norm in norm_target):
+                        chosen = a
+                        break
+                if chosen:
+                    slug = str(chosen.get("slug") or "")
+                    uri = str(chosen.get("uri") or "")
+                    sp_aid = uri.split(":")[-1] if uri.startswith("spotify:artist:") else ""
+                    raw_img = str(chosen.get("img") or "")
+                    portrait = raw_img.replace("0000f178", "0000e5eb") if raw_img else ""
+                    if slug or sp_aid:
+                        info = (slug, sp_aid, portrait)
         else:
             had_error = True
             _LOGGER.warning("CanvasDownloader artist search HTTP %s for %r", resp.status_code, artist_name)
@@ -344,25 +369,32 @@ def _split_artist_candidates(raw_artist: str, raw_title: str) -> List[str]:
         "yrf", "speed records", "eros now", "aditya music", "lahari music",
         "think music india", "anand audio", "junglee music", "times music",
     }
-    parts = re.split(r"[,&/\u2022|]|\b(?:feat\.?|ft\.?|with|x)\b", raw_artist or "", flags=re.IGNORECASE)
-    if " - " in (raw_title or ""):
-        parts.extend((raw_title or "").split(" - ", 1))
-    if " | " in (raw_title or ""):
-        parts.extend((raw_title or "").split(" | ")[1:])
+    parts = re.split(r"[,&/\u2022|;]|\b(?:feat\.?|ft\.?|with|x)\b", raw_artist or "", flags=re.IGNORECASE)
     seen = set()
     out: List[str] = []
-    for p in parts:
-        cleaned = re.sub(r"\s*-\s*topic$", "", p.strip(), flags=re.IGNORECASE)
-        cleaned = re.sub(r"vevo$", "", cleaned, flags=re.IGNORECASE).strip()
-        if not cleaned:
-            continue
-        low = cleaned.lower()
-        if low in ignored or low in seen or len(cleaned) < 2:
-            continue
-        seen.add(low)
-        out.append(cleaned)
-        if len(out) >= 4:
-            break
+
+    def _append_candidates(cand_list: List[str]) -> None:
+        for p in cand_list:
+            cleaned = re.sub(r"\s*-\s*topic$", "", p.strip(), flags=re.IGNORECASE)
+            cleaned = re.sub(r"vevo$", "", cleaned, flags=re.IGNORECASE).strip()
+            if not cleaned:
+                continue
+            low = cleaned.lower()
+            if low in ignored or low in seen or len(cleaned) < 2:
+                continue
+            seen.add(low)
+            out.append(cleaned)
+            if len(out) >= 4:
+                break
+
+    _append_candidates(parts)
+    if not out:
+        fallback_parts: List[str] = []
+        if " - " in (raw_title or ""):
+            fallback_parts.extend((raw_title or "").split(" - ", 1))
+        if " | " in (raw_title or ""):
+            fallback_parts.extend((raw_title or "").split(" | ")[1:])
+        _append_candidates(fallback_parts)
     return out
 
 
@@ -382,13 +414,52 @@ def get_canvas_lookup_candidates(track: dict) -> Tuple[str, List[str]]:
     return title, _split_artist_candidates(combined_artist, title)
 
 
-def rank_spotify_tracks_for_artist(sp_artist_id: str, title: str, limit: int = 3) -> List[str]:
-    """Return ranked Spotify track IDs for `sp_artist_id` matching `title`."""
+def rank_spotify_tracks_for_artist(
+    sp_artist_id: str,
+    title: str,
+    target_artists: Optional[List[str]] = None,
+    target_duration: int = 0,
+    limit: int = 4,
+) -> List[str]:
+    """Return strictly matched Spotify track IDs for `sp_artist_id` matching `title`, artists, and duration."""
     sp_aid = (sp_artist_id or "").strip()
     if not sp_aid or not (title or "").strip() or not re.match(r"^[A-Za-z0-9]{15,30}$", sp_aid):
         return []
+    from utils.spotify_art import rank_strict_spotify_tracks_for_artist
+
+    strict_ids = rank_strict_spotify_tracks_for_artist(
+        sp_aid,
+        title,
+        target_artists=target_artists,
+        target_duration=target_duration,
+        limit=limit,
+    )
+    if strict_ids:
+        return strict_ids
     catalog = _fetch_artist_spotify_catalog(sp_aid)
     return _rank_matching_track_ids(title, catalog)[:limit]
+
+
+def _verify_canvas_spotify_track(
+    spotify_tid: str,
+    target_title: str,
+    target_artists: List[str],
+    target_duration: int = 0,
+) -> bool:
+    """Confirm a candidate Spotify track ID genuinely matches the playing song before attaching its Canvas."""
+    if not spotify_tid or not target_title:
+        return False
+    try:
+        from utils.spotify_art import _fetch_downloadcover_meta, _verify_downloadcover_match
+
+        meta = _fetch_downloadcover_meta(spotify_tid, input_type="tracks")
+        if meta:
+            return _verify_downloadcover_match(meta, target_title, target_artists, target_duration)
+    except Exception:
+        pass
+    # Lightweight fallback check via oEmbed title when metadata endpoint is unavailable
+    sp_title = _fetch_spotify_track_title(spotify_tid)
+    return bool(sp_title and _titles_match(target_title, sp_title))
 
 
 def register_resolved_canvas(track: dict, canvas_url: str) -> bool:
@@ -397,12 +468,12 @@ def register_resolved_canvas(track: dict, canvas_url: str) -> bool:
     if not _CANVAS_URL_RE.match(clean_url):
         return False
     title, artists = get_canvas_lookup_candidates(track)
-    title_norm = "".join(_norm_tokens(title))
+    title_norm = track_cache_title_key(title)
     if not artists or not title_norm:
         return False
     now = time.time()
     with _LOCK:
-        _CANVAS_BY_TRACK_KEY[(artists[0].lower(), title_norm)] = (now + _CACHE_TTL_HIT, clean_url)
+        _bounded_set(_CANVAS_BY_TRACK_KEY, (artists[0].lower(), title_norm), (now + _CACHE_TTL_HIT, clean_url))
     return True
 
 
@@ -412,10 +483,15 @@ def resolve_spotify_canvas_url(track: dict) -> Optional[str]:
     if not title or not artists:
         return None
 
-    title_norm = "".join(_norm_tokens(title))
+    title_norm = track_cache_title_key(title)
     if not title_norm:
         return None
     cache_key = (artists[0].lower(), title_norm)
+
+    try:
+        target_dur = 0 if (track or {}).get("durationEstimated") else int(float((track or {}).get("duration") or 0))
+    except (TypeError, ValueError):
+        target_dur = 0
 
     now = time.time()
     with _LOCK:
@@ -428,8 +504,21 @@ def resolve_spotify_canvas_url(track: dict) -> Optional[str]:
         return None
 
     matched_url: Optional[str] = None
-    seen_artists = set()
     checked_tids = set()
+
+    # Priority 0: If the track already has a verified Spotify track ID, use it first so cover art & canvas match
+    raw_sp_ref = str((track or {}).get("spotifyTrackId") or (track or {}).get("spotifyUrl") or "").strip()
+    m_sp = re.search(r"([A-Za-z0-9]{22})$", raw_sp_ref)
+    explicit_sp_tid = m_sp.group(1) if m_sp else ""
+    if explicit_sp_tid and _verify_canvas_spotify_track(explicit_sp_tid, title, artists, target_dur):
+        checked_tids.add(explicit_sp_tid)
+        mp4_direct = _fetch_canvas_by_track_id(explicit_sp_tid)
+        if mp4_direct:
+            with _LOCK:
+                _bounded_set(_CANVAS_BY_TRACK_KEY, cache_key, (now + _CACHE_TTL_HIT, mp4_direct))
+            return mp4_direct
+
+    seen_artists = set()
     deadline = time.monotonic() + 12.0
     for cand_artist in artists:
         if time.monotonic() >= deadline:
@@ -447,12 +536,19 @@ def resolve_spotify_canvas_url(track: dict) -> Optional[str]:
         seen_artists.add(dedupe_key)
 
         if sp_aid and time.monotonic() < deadline:
-            catalog = _fetch_artist_spotify_catalog(sp_aid)
-            candidate_tids = _rank_matching_track_ids(title, catalog)
-            for tid in candidate_tids[:2]:
+            candidate_tids = rank_spotify_tracks_for_artist(
+                sp_aid,
+                title,
+                target_artists=artists,
+                target_duration=target_dur,
+                limit=4,
+            )
+            for tid in candidate_tids[:3]:
                 if tid in checked_tids or time.monotonic() >= deadline:
                     continue
                 checked_tids.add(tid)
+                if not _verify_canvas_spotify_track(tid, title, artists, target_dur):
+                    continue
                 mp4_url = _fetch_canvas_by_track_id(tid)
                 if mp4_url:
                     matched_url = mp4_url
@@ -465,8 +561,13 @@ def resolve_spotify_canvas_url(track: dict) -> Optional[str]:
             if entries:
                 with ThreadPoolExecutor(max_workers=10) as pool:
                     titles = list(pool.map(_fetch_spotify_track_title, [tid for tid, _ in entries]))
-                for (_tid, mp4_url), sp_title in zip(entries, titles):
-                    if sp_title and _titles_match(title, sp_title):
+                for (cand_tid, mp4_url), sp_title in zip(entries, titles):
+                    if not sp_title or not _titles_match(title, sp_title):
+                        continue
+                    if cand_tid in checked_tids:
+                        continue
+                    checked_tids.add(cand_tid)
+                    if _verify_canvas_spotify_track(cand_tid, title, artists, target_dur):
                         matched_url = mp4_url
                         break
                 if matched_url:
@@ -474,8 +575,8 @@ def resolve_spotify_canvas_url(track: dict) -> Optional[str]:
 
     with _LOCK:
         if matched_url:
-            _CANVAS_BY_TRACK_KEY[cache_key] = (now + _CACHE_TTL_HIT, matched_url)
+            _bounded_set(_CANVAS_BY_TRACK_KEY, cache_key, (now + _CACHE_TTL_HIT, matched_url))
         elif now >= _CF_BLOCKED_UNTIL:
             ttl = _CACHE_TTL_ERROR if time.monotonic() >= deadline else _CACHE_TTL_MISS
-            _CANVAS_BY_TRACK_KEY[cache_key] = (now + ttl, None)
+            _bounded_set(_CANVAS_BY_TRACK_KEY, cache_key, (now + ttl, None))
     return matched_url
