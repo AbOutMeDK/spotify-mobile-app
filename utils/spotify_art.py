@@ -20,6 +20,7 @@ from utils.canvas_resolver import (
     _fetch_kworb_tracks,
     _norm_tokens,
     get_canvas_lookup_candidates,
+    track_cache_title_key,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -266,7 +267,7 @@ def _lookup_artist_candidates(artist_name: str) -> List[Tuple[str, str]]:
                     a_phon = "".join(_phonetic_words(aname))
                     if a_norm == norm_q or (phon_q and a_phon == phon_q):
                         exact.append((sp_aid, aname))
-                    elif norm_q in a_norm or a_norm in norm_q:
+                    elif min(len(norm_q), len(a_norm)) >= 5 and (norm_q in a_norm or a_norm in norm_q):
                         partial.append((sp_aid, aname))
                 cands = exact + partial
                 if cands:
@@ -339,7 +340,11 @@ def _fetch_artist_embed_tracks_rich(sp_artist_id: str) -> List[dict]:
 
 
 def rank_strict_spotify_tracks_for_artist(
-    sp_artist_id: str, title: str, target_artists: Optional[List[str]] = None, limit: int = 5
+    sp_artist_id: str,
+    title: str,
+    target_artists: Optional[List[str]] = None,
+    target_duration: int = 0,
+    limit: int = 5,
 ) -> List[str]:
     """Return strictly matched Spotify track IDs for `sp_artist_id`."""
     sp_aid = (sp_artist_id or "").strip()
@@ -352,23 +357,27 @@ def rank_strict_spotify_tracks_for_artist(
         embed_rows = f_emb.result()
         kworb_rows = f_kw.result()
 
-    # Prefer Kworb canonical album tracks alongside embed tracks
+    # Prefer artist- and duration-verified embed tracks alongside Kworb canonical tracks
     matched: List[str] = []
     seen = set()
-    for tid, cand_title in kworb_rows:
-        if tid not in seen and strict_titles_match(title, cand_title):
-            seen.add(tid)
-            matched.append(tid)
-            if len(matched) >= limit:
-                break
     for row in embed_rows:
         if not strict_titles_match(title, row["title"]):
             continue
         if target_artists and row.get("subtitle") and not strict_artists_match(target_artists, [row["subtitle"]]):
             continue
+        if target_duration > 30 and row.get("durationSec", 0) > 30:
+            if abs(row["durationSec"] - target_duration) > max(25, int(target_duration * 0.25)):
+                continue
         if row["id"] not in seen:
             seen.add(row["id"])
             matched.append(row["id"])
+            if len(matched) >= limit:
+                return matched[:limit]
+
+    for tid, cand_title in kworb_rows:
+        if tid not in seen and strict_titles_match(title, cand_title):
+            seen.add(tid)
+            matched.append(tid)
             if len(matched) >= limit:
                 break
     return matched[:limit]
@@ -568,7 +577,7 @@ def get_cached_spotify_art(track_id: str, title: str = "", artist: str = "") -> 
                 _ART_BY_TRACK_ID.move_to_end(track_id)
                 return cached[1], cached[2]
         if title and artist:
-            title_norm = "".join(_norm_tokens(title))
+            title_norm = track_cache_title_key(title)
             prim_norm = artist.strip().lower()
             if title_norm and prim_norm:
                 cached_k = _ART_BY_TRACK_KEY.get((prim_norm, title_norm))
@@ -600,7 +609,7 @@ def register_resolved_spotify_art(
     tid_str = str((track or {}).get("id") or "").strip()
     sp_tid = extract_spotify_track_id(spotify_tid)
     title, artists = get_canvas_lookup_candidates(track or {})
-    title_norm = "".join(_norm_tokens(title))
+    title_norm = track_cache_title_key(title)
     now = time.time()
 
     with _LOCK:
@@ -668,6 +677,7 @@ def _fetch_itunes_fallback_art(
     artists: List[str],
     target_dur: int = 0,
     expected_origin: str = "",
+    allow_compilations: bool = True,
 ) -> Optional[str]:
     """Strictly matched official studio cover fallback when Spotify embed/Kworb has no entry."""
     clean_t = " ".join(_norm_tokens(title)) or title
@@ -706,6 +716,8 @@ def _fetch_itunes_fallback_art(
             if abs(dur_sec - target_dur) > max(25, int(target_dur * 0.25)):
                 continue
         sc = _score_album_match(c_name, title, expected_origin)
+        if not allow_compilations and sc <= -50.0:
+            continue
         if sc > best_score:
             best_score = sc
             best_url = art100.replace("100x100bb", "600x600bb")
@@ -734,15 +746,17 @@ def resolve_spotify_album_art(track: dict, db=None) -> Optional[Tuple[str, str]]
     title, artists = get_canvas_lookup_candidates(track)
     if not title or not artists:
         return None
-    title_norm = "".join(_norm_tokens(title))
+    title_norm = track_cache_title_key(title)
     if not title_norm:
         return None
 
     try:
-        target_dur = int(float(track.get("duration") or 0))
+        target_dur = 0 if track.get("durationEstimated") else int(float(track.get("duration") or 0))
     except (TypeError, ValueError):
         target_dur = 0
     expected_origin = _extract_expected_origin(str(track.get("album") or ""), title)
+    raw_existing_art = str(track.get("art") or "").strip()
+    has_original_cdn_art = bool(raw_existing_art and ("saavncdn" in raw_existing_art or "googleusercontent.com" in raw_existing_art))
 
     now = time.time()
     key = (artists[0].lower(), title_norm)
@@ -807,11 +821,11 @@ def resolve_spotify_album_art(track: dict, db=None) -> Optional[Tuple[str, str]]
                     candidate_tids.append(row["id"])
 
         # Step 3: Verify candidate Spotify track IDs in parallel and pick highest-scoring album match
-        check_tids = candidate_tids[:5]
+        check_tids = candidate_tids[:6]
+        best_score = -999.0
         if check_tids:
-            with ThreadPoolExecutor(max_workers=min(5, len(check_tids))) as pool:
+            with ThreadPoolExecutor(max_workers=min(6, len(check_tids))) as pool:
                 metas = list(pool.map(lambda stid: _fetch_downloadcover_meta(stid, input_type="tracks"), check_tids))
-            best_score = -999.0
             for idx, (sp_tid, meta) in enumerate(zip(check_tids, metas)):
                 if not _verify_downloadcover_match(meta, title, artists, target_dur):
                     continue
@@ -820,10 +834,19 @@ def resolve_spotify_album_art(track: dict, db=None) -> Optional[Tuple[str, str]]
                     best_score = sc
                     resolved_url = meta["artUrl"]
                     resolved_sp_tid = sp_tid
+        if resolved_url and best_score <= -50.0 and has_original_cdn_art and expected_origin:
+            resolved_url = None
+            resolved_sp_tid = ""
 
     # Step 4: Strictly matched studio album fallback when artist is absent from CanvasDownloader/Kworb
     if not resolved_url:
-        itunes_url = _fetch_itunes_fallback_art(title, artists, target_dur=target_dur, expected_origin=expected_origin)
+        itunes_url = _fetch_itunes_fallback_art(
+            title,
+            artists,
+            target_dur=target_dur,
+            expected_origin=expected_origin,
+            allow_compilations=not (has_original_cdn_art and expected_origin),
+        )
         if itunes_url:
             resolved_url = itunes_url
             resolved_sp_tid = ""
