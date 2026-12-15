@@ -32,6 +32,7 @@ from utils.music_catalog import (
     upsert_discovered_catalog,
 )
 from utils.spotify_art import (
+    extract_spotify_track_id,
     rank_strict_spotify_tracks_for_artist,
     register_resolved_spotify_art,
     resolve_batch_spotify_art,
@@ -488,6 +489,11 @@ def _resolve_track_metadata(track_id: str) -> dict:
             merged["duration"] = int(float(dur_raw))
         except (TypeError, ValueError):
             pass
+    if request.args.get("durationEstimated") in ("1", "true"):
+        merged["durationEstimated"] = True
+    sp_arg = extract_spotify_track_id(request.args.get("spotifyTrackId") or "")
+    if sp_arg and not merged.get("spotifyTrackId"):
+        merged["spotifyTrackId"] = sp_arg
     return merged
 
 
@@ -498,8 +504,14 @@ def match_art_artist_tracks():
     title = (request.args.get("title") or "").strip()
     artists_raw = (request.args.get("artists") or "").strip()
     target_artists = [a.strip() for a in artists_raw.split("|") if a.strip()] if artists_raw else None
+    try:
+        target_dur = int(float(request.args.get("duration") or 0))
+    except (TypeError, ValueError):
+        target_dur = 0
     track_ids = (
-        rank_strict_spotify_tracks_for_artist(sp_aid, title, target_artists=target_artists)
+        rank_strict_spotify_tracks_for_artist(
+            sp_aid, title, target_artists=target_artists, target_duration=target_dur
+        )
         if sp_aid and title
         else []
     )
@@ -605,7 +617,19 @@ def match_canvas_artist_tracks():
     """Rank Spotify track IDs for an artist ID matching `title` (used when CanvasDownloader blocks server IPs)."""
     sp_aid = (request.args.get("spArtistId") or "").strip()
     title = (request.args.get("title") or "").strip()
-    track_ids = rank_spotify_tracks_for_artist(sp_aid, title) if sp_aid and title else []
+    artists_raw = (request.args.get("artists") or "").strip()
+    target_artists = [a.strip() for a in artists_raw.split("|") if a.strip()] if artists_raw else None
+    try:
+        target_dur = int(float(request.args.get("duration") or 0))
+    except (TypeError, ValueError):
+        target_dur = 0
+    track_ids = (
+        rank_spotify_tracks_for_artist(
+            sp_aid, title, target_artists=target_artists, target_duration=target_dur
+        )
+        if sp_aid and title
+        else []
+    )
     return jsonify({"ok": bool(track_ids), "trackIds": track_ids}), 200
 
 
@@ -615,6 +639,7 @@ def get_track_canvas(track_id: str):
     track = _resolve_track_metadata(track_id)
     canvas_url = ""
     title, artists = get_canvas_lookup_candidates(track)
+    sp_tid = extract_spotify_track_id(track.get("spotifyTrackId") or "")
     if title and artists:
         try:
             canvas_url = resolve_spotify_canvas_url(track) or ""
@@ -624,6 +649,7 @@ def get_track_canvas(track_id: str):
         "ok": bool(canvas_url),
         "trackId": track_id,
         "canvasUrl": canvas_url,
+        "spotifyTrackId": sp_tid,
         "title": title,
         "artists": artists if not canvas_url else [],
     }), 200
@@ -634,12 +660,18 @@ def save_track_canvas(track_id: str):
     """Cache a validated Canvas MP4 URL resolved by the client browser."""
     payload = request.get_json(silent=True) or {}
     canvas_url = str(payload.get("canvasUrl") or "").strip()
+    sp_tid = extract_spotify_track_id(payload.get("spotifyTrackId") or "")
     track = _resolve_track_metadata(track_id)
     for field in ("title", "artist", "primaryArtist"):
         val = str(payload.get(field) or "").strip()
         if val and not track.get(field):
             track[field] = val
     stored = register_resolved_canvas(track, canvas_url)
+    if stored and sp_tid:
+        memo = get_memo_track(track_id)
+        if memo and not memo.get("spotifyTrackId"):
+            memo["spotifyTrackId"] = sp_tid
+            memoize_tracks([memo])
     return jsonify({"ok": stored}), 200 if stored else 400
 
 
