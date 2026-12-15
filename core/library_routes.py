@@ -575,7 +575,7 @@ def search():
 
     extra_local = []
     for idx, raw_t in enumerate(local_tracks):
-        if str(raw_t.get("id") or "").startswith("gt_"):
+        if live_tracks and str(raw_t.get("id") or "").startswith("gt_"):
             continue
         t = _sanitize_track(raw_t)
         if not t:
