@@ -52,7 +52,7 @@ _TTL_ARTIST = 6 * 3600
 _TTL_MISS = 1800
 _TTL_ERROR = 45
 
-_ENRICH_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="sp-art-warm")
+_ENRICH_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sp-art-warm")
 _ENRICH_INFLIGHT: set = set()
 
 _COMPILATION_ALBUM_RE = re.compile(
